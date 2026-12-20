@@ -339,13 +339,13 @@ export default function PromptPage() {
 							animate="visible"
 						>
 							{signedIn ? (
-								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-6 md:mb-8 tracking-tight">
+									<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
 									<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
 										New tattoo idea?
 									</span>
 								</h1>
 							) : (
-								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold mb-6 md:mb-8 tracking-tight">
+									<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
 									<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
 										Your Next Unique Tattoo
 									</span>
