@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 150" fill="#101010">
+  <title>Inkspired</title>
+  <!-- Split shoulder and lozenge follow the pen angles of the wordmark. -->
+  <path d="M22 36 29 27 33 35 26 44Z"/>
+  <path fill-rule="evenodd" d="M58 2C63 28 86 52 98 74Q109 94 102 114C96 132 81 142 60 147L56 149 50 146C22 140 8 125 8 98Q-10 65 21 50C10 67 11 81 26 83Q17 76 22 66C33 45 50 24 58 2Z
+    M59 23Q64 43 88 74L83 81Q76 62 59 23Z
+    M19 97C24 114 35 124 53 131L48 135Q19 125 19 97Z"/>
+</svg>

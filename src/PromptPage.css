@@ -1,0 +1,49 @@
+.home-stage {
+	margin-left: var(--rail);
+	min-height: 100svh;
+	display: grid;
+	place-items: center;
+	padding: 100px 5vw 31svh;
+}
+
+.home-studio {
+	width: min(100%, 748px);
+	min-width: 0;
+	text-align: center;
+}
+
+.home-studio h1 {
+	font: 500 clamp(46px, 7.8vw, 96px)/1 var(--font-display);
+	letter-spacing: var(--tracking-display);
+	text-wrap: balance;
+}
+
+.home-studio h1 em {
+	white-space: nowrap;
+}
+
+.home-studio > p {
+	margin: 16px auto 0;
+	color: var(--muted);
+	font-size: clamp(15px, 1.3vw, 18px);
+	text-wrap: balance;
+}
+
+@media (min-width: 721px) {
+	.home-studio h1 {
+		position: relative;
+		left: 50%;
+		transform: translateX(-50%);
+		width: min(86vw - var(--rail), 1080px);
+	}
+}
+
+@media (max-width: 720px) {
+	.home-stage {
+		padding-block: 88px calc(55vw + 54px + env(safe-area-inset-bottom));
+	}
+
+	.home-studio h1 {
+		font-size: clamp(38px, 12vw, 70px);
+	}
+}

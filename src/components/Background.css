@@ -1,0 +1,59 @@
+#root {
+	position: relative;
+	isolation: isolate;
+	--rail: 82px;
+}
+
+.ink-background {
+	position: absolute;
+	inset: 0 0 0 var(--rail);
+	z-index: -1;
+	overflow: hidden;
+	pointer-events: none;
+	background: var(--bg);
+}
+
+.ink-background video {
+	position: absolute;
+	width: 100%;
+	height: min(49svh, 56.34vw);
+	bottom: -12svh;
+	object-fit: fill;
+	mix-blend-mode: multiply;
+	mask-image: linear-gradient(transparent, black 15%);
+}
+
+.ink-background[data-page='gallery'] video {
+	opacity: 0.42;
+}
+
+.ink-background[data-page='auth'] {
+	left: 0;
+}
+
+.ink-background:is([data-page='auth'], [data-page='profile']) video {
+	opacity: 0.62;
+	height: min(34svh, 50vw);
+	bottom: -9svh;
+}
+
+@media (max-width: 720px) {
+	#root {
+		--rail: 0px;
+	}
+
+	.ink-background video {
+		height: 56.34vw;
+		bottom: calc(55px + env(safe-area-inset-bottom));
+	}
+
+	.ink-background[data-page='auth'] video {
+		height: 46vw;
+		bottom: -5vw;
+	}
+
+	.ink-background[data-page='profile'] video {
+		height: 46vw;
+		bottom: calc(60px + env(safe-area-inset-bottom));
+	}
+}

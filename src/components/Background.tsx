@@ -1,63 +1,52 @@
 import { useEffect, useRef } from 'react';
-import * as THREE from 'three';
-// @ts-ignore: Vanta.js does not have official TypeScript definitions
-import FOG from 'vanta/dist/vanta.fog.min';
+import { useLocation } from 'react-router';
+import './Background.css';
 
-interface BackgroundProps {
-	children?: React.ReactNode;
-}
+const pages: Record<string, string> = {
+	'/': 'home',
+	'/gallery': 'gallery',
+	'/profile': 'profile',
+};
 
-const Background = ({ children }: BackgroundProps) => {
-	const vantaRef = useRef<HTMLDivElement>(null);
-	const vantaEffectRef = useRef<any>(null);
+export default function Background() {
+	const { pathname } = useLocation();
+	const page = pages[pathname.toLowerCase().replace(/\/+$/, '') || '/'] ?? 'auth';
+	const videoRef = useRef<HTMLVideoElement>(null);
 
 	useEffect(() => {
-		// Initialize the Vanta effect only if it hasn't been initialized yet
-		if (!vantaEffectRef.current && vantaRef.current) {
-			vantaEffectRef.current = FOG({
-				el: vantaRef.current,
-				THREE: THREE, // You must explicitly pass the THREE object
-				mouseControls: true,
-				touchControls: true,
-				gyroControls: false,
-				minHeight: 200.0,
-				minWidth: 200.0,
-				// Colors and settings
-				highlightColor: 0xc7e7ff,
-				midtoneColor: 0xfff8db,
-				lowlightColor: 0xffaaaa,
-				baseColor: 0xffffff,
-				blurFactor: 0.9,
-				zoom: 0.275,
-				speed: 1.0,
-			});
+		const video = videoRef.current!;
+		const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+		function syncPlayback() {
+			if (document.hidden || reducedMotion.matches) {
+				video.pause();
+			} else {
+				void video.play().catch(() => {
+					// The poster stays visible if the browser blocks autoplay.
+				});
+			}
 		}
 
-		// Cleanup function to destroy the effect when the component unmounts
+		syncPlayback();
+		reducedMotion.addEventListener('change', syncPlayback);
+		document.addEventListener('visibilitychange', syncPlayback);
 		return () => {
-			if (vantaEffectRef.current) {
-				vantaEffectRef.current.destroy();
-				vantaEffectRef.current = null;
-			}
+			reducedMotion.removeEventListener('change', syncPlayback);
+			document.removeEventListener('visibilitychange', syncPlayback);
 		};
 	}, []);
 
 	return (
-		<>
-			<div
-				ref={vantaRef}
-				style={{
-					position: 'fixed',
-					top: 0,
-					left: 0,
-					width: '100vw',
-					height: '100vh',
-					zIndex: -1,
-				}}
+		<div className="ink-background" data-page={page} aria-hidden="true">
+			<video
+				ref={videoRef}
+				muted
+				playsInline
+				loop
+				preload="auto"
+				src="/ink.mp4"
+				poster="/still.jpg"
 			/>
-			{children}
-		</>
+		</div>
 	);
-};
-
-export default Background;
+}

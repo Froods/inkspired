@@ -1,10 +1,9 @@
-'use client';
-
-import { X, Mail } from 'lucide-react';
+import { Mail, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useAuth } from '@/AuthContext';
+import './LoginModal.css';
+import { openModal } from '@/lib/modal';
 
 export default function LoginModal({
 	isOpen,
@@ -14,23 +13,21 @@ export default function LoginModal({
 	onClose: () => void;
 }) {
 	const dialogRef = useRef<HTMLDialogElement>(null);
-	const navigate = useNavigate();
 	const { supabase } = useAuth();
 
-	// Sync React state with the Native Dialog API
+	// Sync React state with the native dialog: modal backdrop, focus trap and Escape.
 	useEffect(() => {
 		const dialog = dialogRef.current;
-		if (!dialog) return;
-
-		if (isOpen) {
-			// .showModal() makes the background non-interactive and adds the backdrop
-			dialog.showModal();
-		} else {
-			dialog.close();
-		}
+		if (!dialog || !isOpen) return;
+		const close = openModal(dialog);
+		dialog.scrollTop = 0;
+		dialog
+			.querySelector<HTMLButtonElement>('.login-close')
+			?.focus({ preventScroll: true });
+		return close;
 	}, [isOpen]);
 
-	// Google Signin function
+	// Google sign-in
 	const handleGoogleLogin = async () => {
 		await supabase.auth.signInWithOAuth({
 			provider: 'google',
@@ -40,7 +37,7 @@ export default function LoginModal({
 		});
 	};
 
-	// Facebook Signin function
+	// Facebook sign-in
 	const handleFacebookLogin = async () => {
 		await supabase.auth.signInWithOAuth({
 			provider: 'facebook',
@@ -53,44 +50,40 @@ export default function LoginModal({
 	if (!isOpen) return null;
 
 	return (
-		<motion.dialog
-			initial={{ opacity: 0, scale: 0.95, y: 20 }}
-			animate={{ opacity: 1, scale: 1, y: 0 }}
-			transition={{
-				type: 'spring',
-				damping: 25,
-				stiffness: 300,
-				opacity: { duration: 0.2 },
-			}}
+		<dialog
 			ref={dialogRef}
-			onCancel={onClose}
-			className="flex flex-col bg-white border border-black/10 fixed inset-0 z-50 m-auto w-full max-w-[400px] p-8 rounded-3xl shadow-2xl backdrop:bg-black/20 transition-all duration-300 focus:outline-none"
+			className="login-dialog"
+			aria-labelledby="login-title"
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose();
+			}}
+			onClick={(event) => {
+				if (event.target === event.currentTarget) onClose();
+			}}
 		>
-			<div className="flex flex-row justify-end absolute top-4 right-4 z-10">
+			<div className="login-body">
 				<button
 					type="button"
+					className="login-close"
 					onClick={onClose}
-					className="flex h-9 w-9 items-center justify-center rounded-full text-black/60 hover:text-black hover:bg-black/5 focus:outline-none transition-all"
 					aria-label="Close"
 				>
-					<X strokeWidth={2} className="h-5 w-5" />
+					<X />
 				</button>
-			</div>
-
-			<div className="flex flex-col items-center mt-4">
-				<h2 className="text-2xl font-semibold text-center mb-4 text-black">
-					Log in or sign up
+				<img className="login-drop" src="/ink-drop.svg" alt="" />
+				<h2 id="login-title">
+					Log in or <em>sign up</em>
 				</h2>
-				<p className="text-center text-black/70 mb-8 text-sm px-2">
-					Log in to access the tool or sign up to get free trial tokens
-				</p>
+				<p>Create designs and keep them in your gallery.</p>
 
-				<div className="flex flex-col gap-3 w-full">
+				<div className="login-options">
 					<button
+						type="button"
+						className="login-provider"
 						onClick={handleGoogleLogin}
-						className="flex items-center justify-center gap-3 w-full py-3 px-4 border border-black/20 rounded-full hover:bg-black/5 transition-colors text-sm font-medium text-black"
 					>
-						<svg className="w-5 h-5" viewBox="0 0 24 24">
+						<svg viewBox="0 0 24 24" aria-hidden="true">
 							<path
 								fill="currentColor"
 								d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -110,12 +103,12 @@ export default function LoginModal({
 						</svg>
 						Continue with Google
 					</button>
-
 					<button
+						type="button"
+						className="login-provider"
 						onClick={handleFacebookLogin}
-						className="flex items-center justify-center gap-3 w-full py-3 px-4 border border-black/20 rounded-full hover:bg-black/5 transition-colors text-sm font-medium text-black"
 					>
-						<svg className="w-5 h-5 text-black" viewBox="0 0 320 512">
+						<svg viewBox="0 0 320 512" aria-hidden="true">
 							<path
 								fill="currentColor"
 								d="M279.1 288l14.22-92.66h-88.91v-60.13c0-25.35 12.42-50.06 52.24-50.06h40.42V6.26S260.4 0 225.4 0c-73.22 0-121.1 44.38-121.1 124.7v70.62H22.89V288h81.39v224h100.2V288z"
@@ -123,33 +116,15 @@ export default function LoginModal({
 						</svg>
 						Continue with Facebook
 					</button>
-				</div>
-
-				<div className="flex items-center w-full my-6">
-					<div className="flex-1 border-t border-black/10"></div>
-					<span className="px-4 text-xs font-medium text-black/50 uppercase tracking-wider">
+					<Link className="login-email" to="/login">
+						<Mail />
 						Continue with email
-					</span>
-					<div className="flex-1 border-t border-black/10"></div>
+					</Link>
 				</div>
-
-				<div className="w-full flex flex-row gap-3">
-					<button
-						onClick={() => navigate('/signup')}
-						className="flex-1 flex items-center justify-center gap-2 py-3 px-2 border border-black/20 rounded-full hover:bg-black/5 transition-colors text-sm font-medium text-black"
-					>
-						<Mail className="w-4 h-4" />
-						Sign up
-					</button>
-					<button
-						onClick={() => navigate('/login')}
-						className="flex-1 flex items-center justify-center gap-2 py-3 px-2 border border-black/20 rounded-full hover:bg-black/5 transition-colors text-sm font-medium text-black"
-					>
-						<Mail className="w-4 h-4" />
-						Log in
-					</button>
+				<div className="login-switch">
+					New to Inkspired? <Link to="/signup">Sign up</Link>
 				</div>
 			</div>
-		</motion.dialog>
+		</dialog>
 	);
 }

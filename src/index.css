@@ -1,7 +1,25 @@
+@import './styles/fonts.css';
+@import './styles/tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-html {
-	background-color: white;
+@layer base {
+	html {
+		background-color: var(--bg);
+		color: var(--ink);
+		line-height: 1.45;
+		caret-color: var(--accent);
+	}
+
+	::selection {
+		background-color: var(--accent);
+		color: var(--bg);
+	}
+
+	:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 4px;
+	}
 }
