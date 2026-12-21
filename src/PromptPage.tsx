@@ -28,7 +28,6 @@ export default function PromptPage() {
 		credits: number;
 	} | null>(null);
 	const { supabase, claims } = useAuth();
-	const signedIn: boolean = !!claims;
 
 	// Fetch the profile state when the component mounts or claims change
 	useEffect(() => {
@@ -190,8 +189,12 @@ export default function PromptPage() {
 				hasAccess={profileData?.has_access}
 				onBilling={openBilling}
 			>
-				{signedIn && profileData && profileData.has_access === false && (
-					<CreditsContainer credits={profileData.credits} />
+				{claims && profileData && (
+					<CreditsContainer
+						credits={profileData.credits}
+						premium={profileData.has_access}
+						onBilling={openBilling}
+					/>
 				)}
 			</Sidebar>
 

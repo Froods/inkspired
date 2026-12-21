@@ -82,19 +82,32 @@
 }
 .studio-top a { display: flex; align-items: center; gap: 9px; }
 .studio-top img { display: none; }
-.studio-top button, .account-menu :is(a, button) {
+.studio-top > button, .account-menu :is(a, button) {
 	display: flex;
 	align-items: center;
 	gap: 9px;
 	min-height: 44px;
 	font: 550 14px/1.3 var(--font-ui);
 }
-.studio-top button {
+.studio-top > button {
 	padding: 0 18px;
 	background: white;
 	border: 1px solid var(--line);
 	border-radius: var(--radius-control);
 }
+.studio-balance button {
+	display: flex;
+	align-items: center;
+	gap: 7px;
+	padding: 8px 15px;
+	border: 1px solid var(--line);
+	border-radius: 50px;
+	background: var(--sidebar);
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+}
+.studio-balance svg { color: var(--accent); }
 .studio-top button:hover, .account-menu :is(a, button):hover, .rail-account:hover b { background: #ededed; }
 
 .account-menu {
