@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, LogOut, Paintbrush, Image } from 'lucide-react';
+import { User, LogOut, Image } from 'lucide-react';
 import { Link, useLocation } from 'react-router';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/AuthContext';
-import logo from '@/assets/inkspired-logo-slim.svg';
+import { Wordmark } from './Wordmark';
+import TattooMachine from './icons/TattooMachine';
 
 interface SidebarProps {
 	onLoginClick: () => void;
@@ -63,11 +64,13 @@ export default function Sidebar({ onLoginClick }: SidebarProps) {
 					onClick={() => setIsExpanded(!isExpanded)}
 					className="flex-shrink-0 p-2 hover:bg-black/5 rounded-full transition-colors group flex items-center justify-center w-14 h-14"
 					title="Toggle Menu"
+					aria-label="Toggle Inkspired menu"
+					aria-expanded={isExpanded}
 				>
 					<img
-						src={logo}
-						alt="Inkspired Logo"
-						className="h-10 w-auto transition-transform group-hover:scale-105"
+						src="/ink-drop.svg"
+						alt=""
+						className="h-[39px] w-[28px] transition-transform group-hover:scale-105"
 					/>
 				</button>
 				<AnimatePresence>
@@ -80,9 +83,9 @@ export default function Sidebar({ onLoginClick }: SidebarProps) {
 								transition: { duration: 0.2, delay: 0.1 },
 							}}
 							exit={{ opacity: 0, transition: { duration: 0 } }}
-							className="ml-3 font-semibold text-xl tracking-tight text-black whitespace-nowrap"
+							className="ml-3"
 						>
-							Inkspired
+							<Wordmark compact />
 						</motion.span>
 					)}
 				</AnimatePresence>
@@ -100,12 +103,7 @@ export default function Sidebar({ onLoginClick }: SidebarProps) {
 					)}
 					title="Create Stencil"
 				>
-					<Paintbrush
-						className={cn(
-							'h-5 w-5 shrink-0',
-							location.pathname === '/' ? 'text-blue-600' : 'text-black/60',
-						)}
-					/>
+					<TattooMachine />
 					<AnimatePresence>
 						{isExpanded && (
 							<motion.span

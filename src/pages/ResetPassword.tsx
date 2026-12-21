@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/AuthContext';
+import { AuthBrand } from '@/components/Wordmark';
 import { useNavigate, Link } from 'react-router';
 import { Eye, EyeOff } from 'lucide-react';
 
@@ -61,14 +62,7 @@ export default function ResetPassword() {
 
 	return (
 		<div className="min-h-screen bg-white flex flex-col items-center justify-center relative px-6 py-12 font-sans">
-			{/* Logo */}
-			<div className="absolute top-8 w-full sm:w-auto text-center sm:text-left sm:left-8">
-				<a href="/">
-					<h1 className="text-2xl font-bold text-black tracking-tight">
-						Inkspired
-					</h1>
-				</a>
-			</div>
+			<AuthBrand />
 
 			{/* Content */}
 			<div className="w-full max-w-[400px] mt-16 sm:mt-0 text-center">
