@@ -11,21 +11,24 @@ import MyProfile from './pages/MyProfile.tsx';
 import ForgotPassword from './pages/ForgotPassword.tsx';
 import ResetPassword from './pages/ResetPassword.tsx';
 import { AuthProvider } from './AuthContext.tsx';
+import { GenerationProvider } from './GenerationContext';
 
 createRoot(document.getElementById('root')!).render(
 	<StrictMode>
 		<BrowserRouter>
 			<AuthProvider>
 				<Background />
-				<Routes>
-					<Route path="/" element={<PromptPage />}></Route>
-					<Route path="/login" element={<Login />}></Route>
-					<Route path="/signup" element={<SignUp />}></Route>
-					<Route path="/gallery" element={<Gallery />}></Route>
-					<Route path="/profile" element={<MyProfile />}></Route>
-					<Route path="/forgot-password" element={<ForgotPassword />}></Route>
-					<Route path="/reset-password" element={<ResetPassword />}></Route>
-				</Routes>
+				<GenerationProvider>
+					<Routes>
+						<Route path="/" element={<PromptPage />}></Route>
+						<Route path="/login" element={<Login />}></Route>
+						<Route path="/signup" element={<SignUp />}></Route>
+						<Route path="/gallery" element={<Gallery />}></Route>
+						<Route path="/profile" element={<MyProfile />}></Route>
+						<Route path="/forgot-password" element={<ForgotPassword />}></Route>
+						<Route path="/reset-password" element={<ResetPassword />}></Route>
+					</Routes>
+				</GenerationProvider>
 			</AuthProvider>
 		</BrowserRouter>
 	</StrictMode>,

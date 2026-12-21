@@ -19,6 +19,8 @@ import { useAuth } from '@/AuthContext';
 import Sidebar from '@/components/Sidebar';
 import { useBilling } from '@/components/useBilling';
 import LoginModal from '@/components/LoginModal';
+import { useGeneration, type GeneratedDesign } from '@/GenerationContext';
+import GeneratedTattooDisplay from '@/components/GeneratedTattooDisplay';
 
 interface GeneratedImage {
 	id: string;
@@ -32,6 +34,8 @@ interface GeneratedImage {
 
 export default function Gallery() {
 	const { claims, supabase } = useAuth();
+	const { revision, requestedDesign, setRequestedDesign } = useGeneration();
+	const [preview, setPreview] = useState<GeneratedDesign | null>(null);
 	const [images, setImages] = useState<GeneratedImage[]>([]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<string | null>(null);
@@ -44,14 +48,28 @@ export default function Gallery() {
 	const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
 	useEffect(() => {
+		setPreview(null);
+	}, [claims?.sub]);
+
+	// The backend returns the PNG but no gallery ID. Only replace an open
+	// detail view after the user explicitly chooses the notification action.
+	useEffect(() => {
+		if (!requestedDesign) return;
+		setSelectedImage(null);
+		setPreview(requestedDesign);
+		setRequestedDesign(null);
+	}, [requestedDesign, setRequestedDesign]);
+
+	useEffect(() => {
 		if (!claims) {
 			setLoading(false);
 			return;
 		}
 
+		let active = true;
 		async function fetchImages() {
 			try {
-				setLoading(true);
+				if (!revision) setLoading(true);
 				setError(null);
 
 				// The user ID matches claims.sub in Supabase JWT
@@ -67,19 +85,21 @@ export default function Gallery() {
 					.order('created_at', { ascending: false });
 
 				if (dbError) throw dbError;
-				setImages(data || []);
+				if (active) setImages(data || []);
 			} catch (err: unknown) {
+				if (!active) return;
 				console.error('Error fetching gallery images:', err);
 				const message =
 					err instanceof Error ? err.message : 'Failed to load gallery images';
 				setError(message);
 			} finally {
-				setLoading(false);
+				if (active) setLoading(false);
 			}
 		}
 
 		fetchImages();
-	}, [claims, supabase]);
+		return () => { active = false; };
+	}, [claims, supabase, revision]);
 
 	// Fetch signed URLs for all loaded images in bulk
 	useEffect(() => {
@@ -423,6 +443,10 @@ export default function Gallery() {
 					)}
 				</div>
 			</div>
+
+			{claims && preview && (
+				<GeneratedTattooDisplay design={preview} onClose={() => setPreview(null)} />
+			)}
 
 			{/* Lightbox / Modal for details */}
 			<AnimatePresence>

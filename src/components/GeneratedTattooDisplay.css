@@ -1,0 +1,145 @@
+body:has(.generation-dialog[open]) { overflow: hidden; }
+
+.generation-dialog {
+	width: min(92vw, 460px);
+	max-width: calc(100% - 38px);
+	max-height: 90svh;
+	margin: auto;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-panel);
+	background: var(--surface);
+	color: var(--ink);
+	box-shadow: var(--shadow-panel);
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.generation-dialog::backdrop { background: #1119; backdrop-filter: blur(6px); }
+.generation-body { position: relative; padding: 48px 34px 34px; text-align: center; }
+.generation-body svg { width: 18px; height: 18px; stroke-width: 1.65; flex: none; }
+.generation-body h2 {
+	font: 500 42px/1.04 var(--font-display);
+	letter-spacing: var(--tracking-display);
+	text-wrap: balance;
+}
+.generation-body p {
+	font-size: 15px;
+	line-height: 1.55;
+	margin-top: 12px;
+	color: var(--muted);
+	text-wrap: balance;
+	overflow-wrap: anywhere;
+}
+.generation-close {
+	position: absolute;
+	right: 12px;
+	top: 12px;
+	display: grid;
+	place-items: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 50%;
+	background: #f6f6f6;
+}
+.generation-close:hover, .generation-gallery:hover { background: #ededed; }
+.generation-notice {
+	position: fixed;
+	z-index: 60;
+	bottom: 24px;
+	right: 24px;
+	display: flex;
+	align-items: center;
+	gap: 14px;
+	width: min(318px, 92vw);
+	padding: 14px 12px 14px 20px;
+	background: var(--surface);
+	color: var(--ink);
+	border: 1px solid var(--line);
+	border-radius: 18px;
+	box-shadow: 0 10px 40px #0002, 0 2px 6px #0001;
+}
+.generation-notice img { width: 23px; height: 32px; }
+.generation-notice strong { display: block; font-size: 15px; font-weight: 600; }
+.generation-notice div :is(button, a) {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	min-height: 30px;
+	font-size: 14px;
+	color: var(--muted);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.generation-notice div :is(button, a):hover { color: var(--ink); }
+.notice-dismiss {
+	display: grid;
+	place-items: center;
+	margin-left: auto;
+	width: 40px;
+	height: 40px;
+	border-radius: 50%;
+}
+.notice-dismiss:hover { background: var(--hover); }
+.generation-body .generation-alert { width: 34px; height: 34px; margin: 0 auto 20px; }
+.generation-body > .generation-primary { margin: 24px auto 0; }
+
+.generation-dialog[data-state='result'] { width: min(92vw, 620px); }
+.generation-dialog[data-state='result'] .generation-body { padding: 0; }
+.generation-design { width: 100%; aspect-ratio: 1; object-fit: contain; max-height: 52svh; }
+.generation-body section {
+	text-align: left;
+	border-top: 1px solid var(--line);
+	padding: 22px 28px 26px;
+}
+.generation-body section h2 { font-size: 34px; }
+.generation-body small { display: block; margin-top: 4px; color: var(--muted); font-size: 80%; }
+.generation-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.generation-primary, .generation-gallery {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--control-gap);
+	min-height: var(--control-height);
+	border-radius: var(--radius-control);
+	font-size: 14px;
+}
+.generation-primary {
+	background: var(--accent);
+	color: var(--button);
+	font-weight: 650;
+	padding: 0 21px;
+}
+.generation-gallery {
+	border: 1px solid var(--line);
+	font-weight: 550;
+	line-height: 1.3;
+	padding: 0 18px;
+}
+@media (max-width: 720px) {
+	.generation-notice {
+		inset: calc(12px + env(safe-area-inset-top)) 0 auto;
+		width: min(92vw, 410px);
+		margin-inline: auto;
+	}
+	.generation-body { padding: 52px 21px 26px; }
+	.generation-dialog .generation-body h2 { font-size: 38px; }
+	.generation-body section { padding: 20px; }
+	.generation-actions > * { flex: auto; }
+	.generation-primary { padding: 0 var(--control-padding); font-size: 13px; }
+}
+@media (max-width: 385px) {
+	.generation-primary { padding: 0 8px; }
+	.generation-primary svg { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+	.generation-dialog[open], .generation-notice { animation: generation-appear .22s ease-out; }
+	.generation-drop { animation: generation-pulse 1.2s infinite alternate; }
+	.generation-primary { transition: transform .25s; }
+	.generation-primary:hover { transform: translateY(-2px); }
+	.generation-primary:active { transform: scale(.98); }
+}
+@keyframes generation-appear { from { opacity: 0; transform: translateY(8px); } }
+@keyframes generation-pulse {
+	from { opacity: .3; transform: scale(.8); }
+	to { opacity: 1; transform: scale(1.05); }
+}

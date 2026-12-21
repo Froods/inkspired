@@ -1,35 +1,37 @@
-import { useState } from 'react';
+import { useGeneration } from '../GenerationContext';
 import { ArrowUpRight, Dices } from 'lucide-react';
-import StyleDropdown, { type TattooStyle } from './StyleDropdown';
+import StyleDropdown from './StyleDropdown';
 import './PromptInput.css';
 
 const limit = 500;
 const example =
 	'A traditional tattoo portrait of Brad Pitt with swept-back hair, a dark jacket and green leaves.';
 
-interface PromptInputProps {
-	pending: boolean;
-	onSend: (prompt: string, style: TattooStyle) => Promise<boolean>;
-}
-
-export default function PromptInput({ onSend, pending }: PromptInputProps) {
-	const [input, setInput] = useState('');
-	const [style, setStyle] = useState<TattooStyle>('Traditional');
+export default function PromptInput({ onSend }: { onSend: () => void }) {
+	const { input, setInput, style, setStyle, phase } = useGeneration();
+	const pending = phase !== 'idle';
 	const canSend = !pending && !!input.trim();
-
-	async function submit() {
-		if (canSend && (await onSend(input, style))) setInput('');
-	}
+	const drawing = phase === 'drawing';
 
 	return (
 		<>
 			<form
 				className="prompt-composer"
+				data-drawing={drawing}
 				onSubmit={(event) => {
 					event.preventDefault();
-					void submit();
+					if (canSend) onSend();
 				}}
 			>
+				{drawing && (
+					<div role="status" className="prompt-progress">
+						<img className="generation-drop" src="/ink-drop.svg" alt="" />
+						<h2>
+							Drawing your <em>design…</em>
+						</h2>
+						<p>You can keep browsing. We’ll let you know when it’s ready.</p>
+					</div>
+				)}
 				<textarea
 					aria-label="Tattoo description"
 					placeholder="Describe your tattoo idea…"
@@ -44,7 +46,7 @@ export default function PromptInput({ onSend, pending }: PromptInputProps) {
 							!event.nativeEvent.isComposing
 						) {
 							event.preventDefault();
-							if (!event.repeat) void submit();
+							if (!event.repeat && canSend) onSend();
 						}
 					}}
 				/>
