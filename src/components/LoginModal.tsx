@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Link } from 'react-router';
 import { useAuth } from '@/AuthContext';
 import './LoginModal.css';
+import { openModal } from '@/lib/modal';
 
 export default function LoginModal({
 	isOpen,
@@ -18,12 +19,12 @@ export default function LoginModal({
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog || !isOpen) return;
-		if (!dialog.open) dialog.showModal();
+		const close = openModal(dialog);
 		dialog.scrollTop = 0;
 		dialog
 			.querySelector<HTMLButtonElement>('.login-close')
 			?.focus({ preventScroll: true });
-		return () => dialog.close();
+		return close;
 	}, [isOpen]);
 
 	// Google sign-in

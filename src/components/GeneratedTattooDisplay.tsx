@@ -2,6 +2,7 @@ import { CircleAlert, Download, X } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import type { GeneratedDesign } from '../GenerationContext';
 import './GeneratedTattooDisplay.css';
+import { openModal } from '@/lib/modal';
 
 type GeneratedTattooDisplayProps = { onClose: () => void } & (
 	{ design: GeneratedDesign } | { error: string; onRetry: () => void }
@@ -16,8 +17,7 @@ export default function GeneratedTattooDisplay(
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog) return;
-		dialog.showModal();
-		return () => dialog.close();
+		return openModal(dialog);
 	}, []);
 
 	return (

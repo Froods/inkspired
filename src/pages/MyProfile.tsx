@@ -16,6 +16,7 @@ import LoginModal from '@/components/LoginModal';
 import { useBilling } from '@/components/useBilling';
 import { AuthField } from '@/components/AuthLayout';
 import './MyProfile.css';
+import { openModal } from '@/lib/modal';
 
 type Message = { type: 'success' | 'error'; text: string } | null;
 
@@ -432,11 +433,11 @@ function DeleteAccountDialog({
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog) return;
-		if (!dialog.open) dialog.showModal();
+		const close = openModal(dialog);
 		dialog
 			.querySelector<HTMLButtonElement>('.profile-dialog-close')
 			?.focus({ preventScroll: true });
-		return () => dialog.close();
+		return close;
 	}, []);
 
 	return (

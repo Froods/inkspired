@@ -73,7 +73,7 @@ export default function Sidebar({
 	const [expanded, setExpanded] = useState(false);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const trigger = useRef<HTMLButtonElement>(null);
-	const menu = useRef<HTMLDivElement>(null);
+	const menu = useRef<HTMLElement>(null);
 	const profile = useMatch('/profile');
 	const metadata = claims?.user_metadata as Record<string, unknown> | undefined;
 	const email = typeof claims?.email === 'string' ? claims.email : '';
@@ -158,7 +158,7 @@ export default function Sidebar({
 				</button>
 			</aside>
 			{menuOpen && claims && (
-				<div id="account-menu" className="account-menu" ref={menu}>
+				<nav id="account-menu" className="account-menu" aria-label="Account" ref={menu}>
 					<div>
 						{name}
 						<small>{email}</small>
@@ -185,7 +185,7 @@ export default function Sidebar({
 						<LogOut />
 						Log out
 					</button>
-				</div>
+				</nav>
 			)}
 			<header className="studio-top">
 				<Link to="/">

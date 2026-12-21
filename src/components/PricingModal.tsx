@@ -2,6 +2,7 @@ import { ArrowLeft, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { PlanCheckoutModal } from '@/PlanCheckoutModal';
 import './Billing.css';
+import { openModal } from '@/lib/modal';
 
 type Plan = 'weekly' | 'monthly' | 'annual';
 
@@ -52,8 +53,7 @@ export default function PricingModal({ isOpen, onClose }: PricingModalProps) {
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog || !isOpen) return;
-		if (!dialog.open) dialog.showModal();
-		return () => dialog.close();
+		return openModal(dialog);
 	}, [isOpen]);
 
 	// Each view starts at the top with focus on Close.

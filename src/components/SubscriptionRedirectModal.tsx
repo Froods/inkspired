@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CircleAlert, CreditCard } from 'lucide-react';
 import './Billing.css';
+import { openModal } from '@/lib/modal';
 
 interface SubscriptionRedirectModalProps {
 	isOpen: boolean;
@@ -19,8 +20,7 @@ export default function SubscriptionRedirectModal({
 	useEffect(() => {
 		const dialog = dialogRef.current;
 		if (!dialog || !isOpen) return;
-		if (!dialog.open) dialog.showModal();
-		return () => dialog.close();
+		return openModal(dialog);
 	}, [isOpen]);
 
 	// Move focus to the Close button when a redirect fails.

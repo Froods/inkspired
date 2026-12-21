@@ -82,3 +82,14 @@ it('closes from the button, Escape and the backdrop', () => {
 	fireEvent.click(screen.getByRole('dialog'));
 	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
+
+it('returns focus to the button that opened it', () => {
+	renderAt();
+	fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+	const opener = screen.getByRole('button', { name: 'Open' });
+	opener.focus();
+	fireEvent.click(opener);
+	expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus();
+	fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+	expect(opener).toHaveFocus();
+});
