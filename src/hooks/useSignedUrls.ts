@@ -1,106 +1,141 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { useGalleryStore } from '@/GalleryContext';
 
 const BUCKET = 'tattoo-images';
-const LIFETIME = 3600; // seconds, as before
-const RENEW_AFTER = 50 * 60 * 1000; // renew well before the hour runs out
+export const LIFETIME = 24 * 60 * 60; // seconds a signed URL stays valid
+const RENEW_AFTER = 23 * 60 * 60 * 1000; // renew with an hour to spare
+const CHECK_EVERY = 10 * 60 * 1000; // while the gallery is open
 const RETRY_GAP = 10 * 1000; // don't hammer storage when an image keeps failing
 
 /**
- * Signed URLs for private gallery images. Renews them before they expire,
- * when the tab becomes visible again after they went stale, and when an
- * image fails to load. Paths that can't be signed are reported as failed.
+ * Signed URLs for private gallery images, kept in the app-wide gallery store
+ * so returning to the gallery reuses the same URLs (and the browser's cached
+ * images). Only missing or nearly expired URLs are signed: when the gallery
+ * opens, periodically while it stays open, when a stale tab becomes visible,
+ * and once when an image fails to load. Nothing runs while the gallery is
+ * not mounted.
  */
 export function useSignedUrls(supabase: SupabaseClient, paths: string[]) {
-	const [urls, setUrls] = useState<Record<string, string>>({});
-	const [failed, setFailed] = useState<Record<string, true>>({});
+	const { owner, store, update } = useGalleryStore();
 	const [signing, setSigning] = useState(false);
-	const signedAt = useRef(0);
-	const attemptAt = useRef(0);
-	const request = useRef(0);
+	const attempts = useRef<Record<string, number>>({});
+	const latest = useRef(store);
+	useEffect(() => {
+		latest.current = store;
+	});
 	const key = paths.join('\n');
 
-	const sign = useCallback(async () => {
-		const list = key ? key.split('\n') : [];
-		const id = ++request.current;
-		attemptAt.current = Date.now();
-		if (!list.length) {
-			setUrls({});
-			setFailed({});
-			return;
-		}
-		setSigning(true);
-		try {
-			const { data, error } = await supabase.storage
-				.from(BUCKET)
-				.createSignedUrls(list, LIFETIME);
-			if (request.current !== id) return;
-			if (error) throw error;
-			const next: Record<string, string> = {};
-			const missing: Record<string, true> = {};
-			data?.forEach((item) => {
-				if (item.path && item.signedUrl && !item.error) next[item.path] = item.signedUrl;
-			});
-			list.forEach((path) => {
-				if (!next[path]) missing[path] = true;
-			});
-			signedAt.current = Date.now();
-			setUrls(next);
-			setFailed(missing);
-		} catch (err) {
-			if (request.current !== id) return;
-			console.error('Error creating signed URLs:', err);
-			setFailed(Object.fromEntries(list.map((path) => [path, true as const])));
-		} finally {
-			if (request.current === id) setSigning(false);
-		}
-	}, [key, supabase]);
+	const sign = useCallback(
+		async (list: string[]) => {
+			if (!list.length) return;
+			const now = Date.now();
+			list.forEach((path) => (attempts.current[path] = now));
+			setSigning(true);
+			try {
+				const { data, error } = await supabase.storage
+					.from(BUCKET)
+					.createSignedUrls(list, LIFETIME);
+				if (error) throw error;
+				const signed: Record<string, { url: string; signedAt: number }> = {};
+				data?.forEach((item) => {
+					if (item.path && item.signedUrl && !item.error)
+						signed[item.path] = { url: item.signedUrl, signedAt: now };
+				});
+				update(owner, (current) => {
+					const failed = { ...current.failed };
+					list.forEach((path) => {
+						if (signed[path]) delete failed[path];
+						else failed[path] = true;
+					});
+					return { ...current, urls: { ...current.urls, ...signed }, failed };
+				});
+			} catch (err) {
+				console.error('Error creating signed URLs:', err);
+				update(owner, (current) => ({
+					...current,
+					failed: {
+						...current.failed,
+						...Object.fromEntries(list.map((path) => [path, true as const])),
+					},
+				}));
+			} finally {
+				setSigning(false);
+			}
+		},
+		[owner, supabase, update],
+	);
 
-	// Sign whenever the set of images changes, then renew on a timer.
-	useEffect(() => {
-		void sign();
-		if (!key) return;
-		const timer = setInterval(() => void sign(), RENEW_AFTER);
-		return () => clearInterval(timer);
+	/** Sign every path that has no URL yet or whose URL is close to expiring. */
+	const renewStale = useCallback(() => {
+		const list = key ? key.split('\n') : [];
+		const now = Date.now();
+		const { urls } = latest.current;
+		void sign(
+			list.filter((path) => !urls[path] || now - urls[path].signedAt > RENEW_AFTER),
+		);
 	}, [key, sign]);
+
+	// On opening the gallery (and when the set of images changes), then periodically.
+	useEffect(() => {
+		renewStale();
+		if (!key) return;
+		const timer = setInterval(renewStale, CHECK_EVERY);
+		return () => clearInterval(timer);
+	}, [key, renewStale]);
 
 	// Background tabs throttle timers, so check again when the page is shown.
 	useEffect(() => {
 		const onVisible = () => {
-			if (
-				document.visibilityState === 'visible' &&
-				key &&
-				Date.now() - signedAt.current > RENEW_AFTER
-			)
-				void sign();
+			if (document.visibilityState === 'visible') renewStale();
 		};
 		document.addEventListener('visibilitychange', onVisible);
 		return () => document.removeEventListener('visibilitychange', onVisible);
-	}, [key, sign]);
+	}, [renewStale]);
 
-	/** An <img> failed: renew once; if renewal already happened recently, mark it failed. */
+	/** An <img> failed: re-sign it once; if that just happened, mark it failed. */
 	const reportBroken = useCallback(
 		(path: string) => {
-			if (Date.now() - attemptAt.current > RETRY_GAP) void sign();
-			else setFailed((current) => ({ ...current, [path]: true }));
+			if (Date.now() - (attempts.current[path] ?? 0) > RETRY_GAP) void sign([path]);
+			else
+				update(owner, (current) => ({
+					...current,
+					failed: { ...current.failed, [path]: true },
+				}));
 		},
-		[sign],
+		[owner, sign, update],
 	);
 
-	/** A usable URL for downloads, renewing first if the current one may have expired. */
+	/** Retry everything that failed or never got a URL. */
+	const retry = useCallback(() => {
+		const list = key ? key.split('\n') : [];
+		const { urls, failed } = latest.current;
+		return sign(list.filter((path) => failed[path] || !urls[path]));
+	}, [key, sign]);
+
+	/** A usable URL for downloads, signing a new one if it may have expired. */
 	const fresh = useCallback(
 		async (path: string) => {
-			if (!urls[path] || Date.now() - signedAt.current > RENEW_AFTER) {
-				const { data, error } = await supabase.storage
-					.from(BUCKET)
-					.createSignedUrl(path, LIFETIME);
-				if (error || !data?.signedUrl) throw error ?? new Error('Could not sign image');
-				return data.signedUrl;
-			}
-			return urls[path];
+			const current = latest.current.urls[path];
+			if (current && Date.now() - current.signedAt <= RENEW_AFTER) return current.url;
+			const { data, error } = await supabase.storage
+				.from(BUCKET)
+				.createSignedUrl(path, LIFETIME);
+			if (error || !data?.signedUrl) throw error ?? new Error('Could not sign image');
+			const signedAt = Date.now();
+			update(owner, (store) => ({
+				...store,
+				urls: { ...store.urls, [path]: { url: data.signedUrl, signedAt } },
+			}));
+			return data.signedUrl;
 		},
-		[supabase, urls],
+		[owner, supabase, update],
 	);
 
-	return { urls, failed, signing, retry: sign, reportBroken, fresh };
+	const urls = useMemo(
+		() => Object.fromEntries(Object.entries(store.urls).map(([path, u]) => [path, u.url])),
+		[store.urls],
+	);
+
+	return { urls, failed: store.failed, signing, retry, reportBroken, fresh };
 }

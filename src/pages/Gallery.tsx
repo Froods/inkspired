@@ -20,17 +20,10 @@ import LoginModal from '@/components/LoginModal';
 import { useGeneration, type GeneratedDesign } from '@/GenerationContext';
 import GeneratedTattooDisplay from '@/components/GeneratedTattooDisplay';
 import { useSignedUrls } from '@/hooks/useSignedUrls';
+import { useGalleryStore, type GalleryImage } from '@/GalleryContext';
 import './Gallery.css';
 
-interface GeneratedImage {
-	id: string;
-	user_id: string;
-	storage_path: string;
-	prompt: string;
-	style: string;
-	created_at: string;
-	delete_at?: string | null;
-}
+type GeneratedImage = GalleryImage;
 
 // Clean date formatter
 const formatDate = (dateString: string) => {
@@ -66,8 +59,14 @@ export default function Gallery() {
 	const { revision, requestedDesign, setRequestedDesign } = useGeneration();
 	const reduceMotion = useReducedMotion();
 	const [preview, setPreview] = useState<GeneratedDesign | null>(null);
-	const [images, setImages] = useState<GeneratedImage[]>([]);
-	const [loading, setLoading] = useState(true);
+	const { store, update } = useGalleryStore();
+	const images = store.images ?? [];
+	// Only the first visit per account waits; later visits show the cached list at once.
+	const loading = store.images === null;
+	const hasCache = useRef(store.images !== null);
+	useEffect(() => {
+		hasCache.current = store.images !== null;
+	});
 	const [error, setError] = useState<string | null>(null);
 	const [attempt, setAttempt] = useState(0);
 	const [selectedImage, setSelectedImage] = useState<GeneratedImage | null>(
@@ -95,16 +94,14 @@ export default function Gallery() {
 		setRequestedDesign(null);
 	}, [requestedDesign, setRequestedDesign]);
 
+	// Re-check the list on every visit, after a new generation and on retry.
+	// The query is small; unchanged images keep their signed URLs.
 	useEffect(() => {
-		if (!claims) {
-			setLoading(false);
-			return;
-		}
+		if (!claims) return;
 
 		let active = true;
 		async function fetchImages() {
 			try {
-				if (!revision) setLoading(true);
 				setError(null);
 
 				// The user ID matches claims.sub in Supabase JWT
@@ -120,15 +117,27 @@ export default function Gallery() {
 					.order('created_at', { ascending: false });
 
 				if (dbError) throw dbError;
-				if (active) setImages(data || []);
+				if (!active) return;
+				const rows: GeneratedImage[] = data || [];
+				const keep = new Set(rows.map((row) => row.storage_path));
+				update(userId, (current) => ({
+					images: rows,
+					// Forget URLs of designs that are gone (expired or deleted elsewhere).
+					urls: Object.fromEntries(
+						Object.entries(current.urls).filter(([path]) => keep.has(path)),
+					),
+					failed: Object.fromEntries(
+						Object.entries(current.failed).filter(([path]) => keep.has(path)),
+					),
+				}));
 			} catch (err: unknown) {
 				if (!active) return;
 				console.error('Error fetching gallery images:', err);
+				// A failed background check keeps showing the cached gallery.
+				if (hasCache.current) return;
 				const message =
 					err instanceof Error ? err.message : 'Failed to load gallery images';
 				setError(message);
-			} finally {
-				if (active) setLoading(false);
 			}
 		}
 
@@ -136,7 +145,7 @@ export default function Gallery() {
 		return () => {
 			active = false;
 		};
-	}, [claims, supabase, revision, attempt]);
+	}, [claims, supabase, revision, attempt, update]);
 
 	// Download through a fresh signed URL so an old page still works.
 	const handleDownload = async (image: GeneratedImage) => {
