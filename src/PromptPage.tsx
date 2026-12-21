@@ -11,7 +11,6 @@ import PricingModal from './components/PricingModal';
 import Sidebar from './components/Sidebar';
 import CreditsContainer from './components/CreditsContainer';
 import { useAuth } from './AuthContext';
-import Background from '@/components/Background';
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 type TattooPair = [string, TattooStyle];
@@ -315,106 +314,101 @@ export default function PromptPage() {
 	};
 
 	return (
-		<Background>
-			<div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-transparent">
-				<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
+		<div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-transparent pt-24 pb-[31svh] max-[721px]:pb-[calc(55vw+54px+env(safe-area-inset-bottom))]">
+			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
 
-				{/* Top-Center Credits Container for non-paying users */}
-				{signedIn && profileData && profileData.has_access === false && (
-					<div className="absolute top-6 left-1/2 -translate-x-1/2 z-40">
-						<CreditsContainer credits={profileData.credits} />
-					</div>
-				)}
-
-				{/* Main Content Container */}
-				<div className="relative z-10 container mx-auto px-4 md:px-6">
-					<div className="max-w-5xl mx-auto text-center">
-						{/* Header Badge */}
-
-						{/* Main Title */}
-						<motion.div
-							custom={1}
-							variants={fadeUpVariants}
-							initial="hidden"
-							animate="visible"
-						>
-							{signedIn ? (
-									<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
-									<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
-										New tattoo idea?
-									</span>
-								</h1>
-							) : (
-									<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
-									<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
-										Your Next Unique Tattoo
-									</span>
-								</h1>
-							)}
-						</motion.div>
-
-						{/* Description Text */}
-						<motion.div
-							custom={2}
-							variants={fadeUpVariants}
-							initial="hidden"
-							animate="visible"
-						>
-							<p className="text-base sm:text-lg md:text-xl text-black/60 mb-12 leading-relaxed font-light tracking-wide max-w-3xl mx-auto px-4">
-								Transform your ideas into unique tattoo designs. Describe your
-								vision, and our AI tattoo generator dreams up custom artwork
-								tailored to your style.
-							</p>
-						</motion.div>
-
-						{/* Interactive Prompt Input */}
-						<motion.div
-							custom={3}
-							variants={fadeUpVariants}
-							initial="hidden"
-							animate="visible"
-						>
-							<PromptInput onSend={genInBackend} />
-						</motion.div>
-
-						{/* Popup with generated tattoo */}
-						<GeneratedTattooDisplay
-							imageStatus={generatedImage}
-							errorStatus={error}
-							loadingStatus={isLoading}
-							isOpen={showModal}
-							onClose={() => setShowModal(false)}
-						/>
-
-						<LoginModal
-							isOpen={isLoginModalOpen}
-							onClose={() => setIsLoginModalOpen(false)}
-						/>
-
-						<PricingModal
-							isOpen={isPricingModalOpen}
-							onClose={() => setIsPricingModalOpen(false)}
-						/>
-
-						{/* Footer Stats / Trust Indicators */}
-						<motion.div
-							custom={4}
-							variants={fadeUpVariants}
-							initial="hidden"
-							animate="visible"
-							className="mt-12 flex items-center justify-center gap-8 text-sm text-black/60"
-						>
-							<div className="flex items-center gap-2">
-								<div className="w-2 h-2 rounded-full bg-green-500" />
-								<span>100k+ Designs Created</span>
-							</div>
-						</motion.div>
-					</div>
+			{/* Top-Center Credits Container for non-paying users */}
+			{signedIn && profileData && profileData.has_access === false && (
+				<div className="absolute top-6 left-1/2 -translate-x-1/2 z-40">
+					<CreditsContainer credits={profileData.credits} />
 				</div>
+			)}
 
-				{/* Bottom Overlay for depth */}
-				<div className="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-white/50 pointer-events-none" />
+			{/* Main Content Container */}
+			<div className="relative z-10 container mx-auto px-4 md:px-6">
+				<div className="max-w-5xl mx-auto text-center">
+					{/* Header Badge */}
+
+					{/* Main Title */}
+					<motion.div
+						custom={1}
+						variants={fadeUpVariants}
+						initial="hidden"
+						animate="visible"
+					>
+						{signedIn ? (
+								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
+								<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
+									New tattoo idea?
+								</span>
+							</h1>
+						) : (
+								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
+								<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
+									Your Next Unique Tattoo
+								</span>
+							</h1>
+						)}
+					</motion.div>
+
+					{/* Description Text */}
+					<motion.div
+						custom={2}
+						variants={fadeUpVariants}
+						initial="hidden"
+						animate="visible"
+					>
+						<p className="text-base sm:text-lg md:text-xl text-black/60 mb-12 leading-relaxed font-light tracking-wide max-w-3xl mx-auto px-4">
+							Transform your ideas into unique tattoo designs. Describe your
+							vision, and our AI tattoo generator dreams up custom artwork
+							tailored to your style.
+						</p>
+					</motion.div>
+
+					{/* Interactive Prompt Input */}
+					<motion.div
+						custom={3}
+						variants={fadeUpVariants}
+						initial="hidden"
+						animate="visible"
+					>
+						<PromptInput onSend={genInBackend} />
+					</motion.div>
+
+					{/* Popup with generated tattoo */}
+					<GeneratedTattooDisplay
+						imageStatus={generatedImage}
+						errorStatus={error}
+						loadingStatus={isLoading}
+						isOpen={showModal}
+						onClose={() => setShowModal(false)}
+					/>
+
+					<LoginModal
+						isOpen={isLoginModalOpen}
+						onClose={() => setIsLoginModalOpen(false)}
+					/>
+
+					<PricingModal
+						isOpen={isPricingModalOpen}
+						onClose={() => setIsPricingModalOpen(false)}
+					/>
+
+					{/* Footer Stats / Trust Indicators */}
+					<motion.div
+						custom={4}
+						variants={fadeUpVariants}
+						initial="hidden"
+						animate="visible"
+						className="mt-12 flex items-center justify-center gap-8 text-sm text-black/60"
+					>
+						<div className="flex items-center gap-2">
+							<div className="w-2 h-2 rounded-full bg-green-500" />
+							<span>100k+ Designs Created</span>
+						</div>
+					</motion.div>
+				</div>
 			</div>
-		</Background>
+		</div>
 	);
 }

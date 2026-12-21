@@ -19,7 +19,6 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '@/AuthContext';
 import Sidebar from '@/components/Sidebar';
 import LoginModal from '@/components/LoginModal';
-import Background from '@/components/Background';
 import SubscriptionRedirectModal from '@/components/SubscriptionRedirectModal';
 import PricingModal from '@/components/PricingModal';
 
@@ -236,457 +235,455 @@ export default function MyProfile() {
 	};
 
 	return (
-		<Background>
-			<div className="relative min-h-screen w-full flex bg-transparent font-sans overflow-x-hidden select-none">
-				{/* Persistent Navigation Sidebar */}
-				<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
+		<div className="relative min-h-screen w-full flex bg-transparent font-sans overflow-x-hidden select-none">
+			{/* Persistent Navigation Sidebar */}
+			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
 
-				{/* Page Content Container */}
-				<div className="flex-1 min-h-screen pl-24 md:pl-28 pr-6 md:pr-12 py-12 relative z-10 flex flex-col justify-center">
-					<div className="max-w-2xl mx-auto w-full flex-1 flex flex-col justify-center py-6">
-						{/* Header Section */}
-						<div className="flex flex-col mb-8 border-b border-black/5 pb-6">
-							<h1 className="text-3xl md:text-5xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-black/80 to-black">
-								My Profile
-							</h1>
-							<p className="text-sm md:text-base text-black/50 mt-2 font-light">
-								Manage your public identity, account security, and deletion
-								settings.
-							</p>
-						</div>
+			{/* Page Content Container */}
+			<div className="flex-1 min-h-screen pl-24 md:pl-28 pr-6 md:pr-12 py-12 relative z-10 flex flex-col justify-center">
+				<div className="max-w-2xl mx-auto w-full flex-1 flex flex-col justify-center py-6">
+					{/* Header Section */}
+					<div className="flex flex-col mb-8 border-b border-black/5 pb-6">
+						<h1 className="text-3xl md:text-5xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-black/80 to-black">
+							My Profile
+						</h1>
+						<p className="text-sm md:text-base text-black/50 mt-2 font-light">
+							Manage your public identity, account security, and deletion
+							settings.
+						</p>
+					</div>
 
-						{/* Loading State */}
-						{claims && loadingUser ? (
-							<div className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl flex items-center justify-center min-h-[300px]">
-								<div className="flex flex-col items-center gap-3">
-									<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
-									<span className="text-sm text-black/40 font-light">
-										Loading profile details...
-									</span>
-								</div>
+					{/* Loading State */}
+					{claims && loadingUser ? (
+						<div className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl flex items-center justify-center min-h-[300px]">
+							<div className="flex flex-col items-center gap-3">
+								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
+								<span className="text-sm text-black/40 font-light">
+									Loading profile details...
+								</span>
 							</div>
-						) : !claims ? (
-							/* --- LOGGED OUT / LOCKED STATE --- */
-							<motion.div
-								initial={{ opacity: 0, scale: 0.95 }}
-								animate={{ opacity: 1, scale: 1 }}
-								className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl text-center shadow-xl shadow-black/[0.02] flex flex-col items-center max-w-md mx-auto self-center"
+						</div>
+					) : !claims ? (
+						/* --- LOGGED OUT / LOCKED STATE --- */
+						<motion.div
+							initial={{ opacity: 0, scale: 0.95 }}
+							animate={{ opacity: 1, scale: 1 }}
+							className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl text-center shadow-xl shadow-black/[0.02] flex flex-col items-center max-w-md mx-auto self-center"
+						>
+							<div className="w-16 h-16 rounded-3xl bg-black/[0.03] border border-black/5 flex items-center justify-center mb-6">
+								<Lock className="w-6 h-6 text-black/60" />
+							</div>
+
+							<h2 className="text-2xl font-semibold text-black tracking-tight mb-3">
+								Access Restricted
+							</h2>
+							<p className="text-black/60 text-sm leading-relaxed mb-8 font-light">
+								Please sign in to view and edit your profile settings,
+								including display name, password updates, and account
+								configurations.
+							</p>
+
+							<button
+								onClick={() => setIsLoginModalOpen(true)}
+								className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-500/90 text-white rounded-full text-sm font-semibold hover:from-blue-600 hover:to-blue-600/90 transition-all shadow-lg shadow-blue-500/20 active:scale-[0.98]"
 							>
-								<div className="w-16 h-16 rounded-3xl bg-black/[0.03] border border-black/5 flex items-center justify-center mb-6">
-									<Lock className="w-6 h-6 text-black/60" />
+								Log in or sign up
+								<ArrowRight className="w-4 h-4" />
+							</button>
+						</motion.div>
+					) : (
+						/* --- LOGGED IN VIEW --- */
+						<motion.div
+							initial={{ opacity: 0, y: 15 }}
+							animate={{ opacity: 1, y: 0 }}
+							transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+							className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl shadow-black/[0.02] space-y-10"
+						>
+							{/* Form 1: General Info & Display Name */}
+							<form onSubmit={handleSaveName} className="space-y-5">
+								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
+									<UserIcon className="w-5 h-5 text-black/60" />
+									<h2 className="text-lg font-semibold text-black">
+										Profile Details
+									</h2>
 								</div>
 
-								<h2 className="text-2xl font-semibold text-black tracking-tight mb-3">
-									Access Restricted
-								</h2>
-								<p className="text-black/60 text-sm leading-relaxed mb-8 font-light">
-									Please sign in to view and edit your profile settings,
-									including display name, password updates, and account
-									configurations.
-								</p>
-
-								<button
-									onClick={() => setIsLoginModalOpen(true)}
-									className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-500/90 text-white rounded-full text-sm font-semibold hover:from-blue-600 hover:to-blue-600/90 transition-all shadow-lg shadow-blue-500/20 active:scale-[0.98]"
-								>
-									Log in or sign up
-									<ArrowRight className="w-4 h-4" />
-								</button>
-							</motion.div>
-						) : (
-							/* --- LOGGED IN VIEW --- */
-							<motion.div
-								initial={{ opacity: 0, y: 15 }}
-								animate={{ opacity: 1, y: 0 }}
-								transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-								className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl shadow-black/[0.02] space-y-10"
-							>
-								{/* Form 1: General Info & Display Name */}
-								<form onSubmit={handleSaveName} className="space-y-5">
-									<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-										<UserIcon className="w-5 h-5 text-black/60" />
-										<h2 className="text-lg font-semibold text-black">
-											Profile Details
-										</h2>
+								{/* Read-only Email Field */}
+								<div className="space-y-2">
+									<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
+										Email Address
+									</label>
+									<div className="relative">
+										<input
+											type="email"
+											disabled
+											value={user?.email || ''}
+											className="w-full px-5 py-3.5 border border-black/5 bg-black/[0.02] rounded-2xl text-black/45 cursor-not-allowed select-text font-light"
+										/>
+										<div className="absolute right-4 top-1/2 -translate-y-1/2 text-black/25">
+											<Mail className="w-4 h-4" />
+										</div>
 									</div>
+								</div>
 
-									{/* Read-only Email Field */}
+								{/* Display Name Input */}
+								<div className="space-y-2">
+									<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
+										Display Name
+									</label>
+									<input
+										type="text"
+										placeholder="e.g. John Doe"
+										value={displayName}
+										onChange={(e) => setDisplayName(e.target.value)}
+										className="w-full px-5 py-3.5 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
+									/>
+								</div>
+
+								{/* Display Name Messages */}
+								<AnimatePresence mode="wait">
+									{nameMessage && (
+										<motion.div
+											initial={{ opacity: 0, y: -5 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -5 }}
+											className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
+												nameMessage.type === 'success'
+													? 'bg-green-50/50 border-green-200 text-green-800'
+													: 'bg-red-50/50 border-red-200 text-red-800'
+											}`}
+										>
+											{nameMessage.type === 'success' ? (
+												<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
+											) : (
+												<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
+											)}
+											<span>{nameMessage.text}</span>
+										</motion.div>
+									)}
+								</AnimatePresence>
+
+								{/* Submit Button */}
+								<div className="flex justify-end">
+									<button
+										type="submit"
+										disabled={isSavingName}
+										className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+									>
+										{isSavingName ? (
+											<>
+												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+												Saving...
+											</>
+										) : (
+											'Save Display Name'
+										)}
+									</button>
+								</div>
+							</form>
+
+							{/* Form 2: Password Change */}
+							<form
+								onSubmit={handleSavePassword}
+								className="space-y-5 pt-4 border-t border-black/5"
+							>
+								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
+									<Lock className="w-5 h-5 text-black/60" />
+									<h2 className="text-lg font-semibold text-black">
+										Update Password
+									</h2>
+								</div>
+
+								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+									{/* New Password */}
 									<div className="space-y-2">
 										<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-											Email Address
+											New Password
 										</label>
 										<div className="relative">
 											<input
-												type="email"
-												disabled
-												value={user?.email || ''}
-												className="w-full px-5 py-3.5 border border-black/5 bg-black/[0.02] rounded-2xl text-black/45 cursor-not-allowed select-text font-light"
+												type={showNewPassword ? 'text' : 'password'}
+												placeholder="••••••••"
+												value={newPassword}
+												onChange={(e) => setNewPassword(e.target.value)}
+												className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
 											/>
-											<div className="absolute right-4 top-1/2 -translate-y-1/2 text-black/25">
-												<Mail className="w-4 h-4" />
-											</div>
+											<button
+												type="button"
+												onClick={() => setShowNewPassword(!showNewPassword)}
+												className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
+											>
+												{showNewPassword ? (
+													<EyeOff className="w-4 h-4" />
+												) : (
+													<Eye className="w-4 h-4" />
+												)}
+											</button>
 										</div>
 									</div>
 
-									{/* Display Name Input */}
+									{/* Confirm New Password */}
 									<div className="space-y-2">
 										<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-											Display Name
+											Confirm Password
 										</label>
-										<input
-											type="text"
-											placeholder="e.g. John Doe"
-											value={displayName}
-											onChange={(e) => setDisplayName(e.target.value)}
-											className="w-full px-5 py-3.5 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-										/>
-									</div>
-
-									{/* Display Name Messages */}
-									<AnimatePresence mode="wait">
-										{nameMessage && (
-											<motion.div
-												initial={{ opacity: 0, y: -5 }}
-												animate={{ opacity: 1, y: 0 }}
-												exit={{ opacity: 0, y: -5 }}
-												className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
-													nameMessage.type === 'success'
-														? 'bg-green-50/50 border-green-200 text-green-800'
-														: 'bg-red-50/50 border-red-200 text-red-800'
-												}`}
+										<div className="relative">
+											<input
+												type={showConfirmPassword ? 'text' : 'password'}
+												placeholder="••••••••"
+												value={confirmPassword}
+												onChange={(e) => setConfirmPassword(e.target.value)}
+												className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
+											/>
+											<button
+												type="button"
+												onClick={() =>
+													setShowConfirmPassword(!showConfirmPassword)
+												}
+												className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
 											>
-												{nameMessage.type === 'success' ? (
-													<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
+												{showConfirmPassword ? (
+													<EyeOff className="w-4 h-4" />
 												) : (
-													<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
+													<Eye className="w-4 h-4" />
 												)}
-												<span>{nameMessage.text}</span>
-											</motion.div>
-										)}
-									</AnimatePresence>
+											</button>
+										</div>
+									</div>
+								</div>
 
-									{/* Submit Button */}
-									<div className="flex justify-end">
-										<button
-											type="submit"
-											disabled={isSavingName}
-											className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+								{/* Password Messages */}
+								<AnimatePresence mode="wait">
+									{passwordMessage && (
+										<motion.div
+											initial={{ opacity: 0, y: -5 }}
+											animate={{ opacity: 1, y: 0 }}
+											exit={{ opacity: 0, y: -5 }}
+											className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
+												passwordMessage.type === 'success'
+													? 'bg-green-50/50 border-green-200 text-green-800'
+													: 'bg-red-50/50 border-red-200 text-red-800'
+											}`}
 										>
-											{isSavingName ? (
-												<>
-													<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-													Saving...
-												</>
+											{passwordMessage.type === 'success' ? (
+												<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
 											) : (
-												'Save Display Name'
+												<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
 											)}
-										</button>
-									</div>
-								</form>
-
-								{/* Form 2: Password Change */}
-								<form
-									onSubmit={handleSavePassword}
-									className="space-y-5 pt-4 border-t border-black/5"
-								>
-									<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-										<Lock className="w-5 h-5 text-black/60" />
-										<h2 className="text-lg font-semibold text-black">
-											Update Password
-										</h2>
-									</div>
-
-									<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-										{/* New Password */}
-										<div className="space-y-2">
-											<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-												New Password
-											</label>
-											<div className="relative">
-												<input
-													type={showNewPassword ? 'text' : 'password'}
-													placeholder="••••••••"
-													value={newPassword}
-													onChange={(e) => setNewPassword(e.target.value)}
-													className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-												/>
-												<button
-													type="button"
-													onClick={() => setShowNewPassword(!showNewPassword)}
-													className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
-												>
-													{showNewPassword ? (
-														<EyeOff className="w-4 h-4" />
-													) : (
-														<Eye className="w-4 h-4" />
-													)}
-												</button>
-											</div>
-										</div>
-
-										{/* Confirm New Password */}
-										<div className="space-y-2">
-											<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-												Confirm Password
-											</label>
-											<div className="relative">
-												<input
-													type={showConfirmPassword ? 'text' : 'password'}
-													placeholder="••••••••"
-													value={confirmPassword}
-													onChange={(e) => setConfirmPassword(e.target.value)}
-													className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-												/>
-												<button
-													type="button"
-													onClick={() =>
-														setShowConfirmPassword(!showConfirmPassword)
-													}
-													className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
-												>
-													{showConfirmPassword ? (
-														<EyeOff className="w-4 h-4" />
-													) : (
-														<Eye className="w-4 h-4" />
-													)}
-												</button>
-											</div>
-										</div>
-									</div>
-
-									{/* Password Messages */}
-									<AnimatePresence mode="wait">
-										{passwordMessage && (
-											<motion.div
-												initial={{ opacity: 0, y: -5 }}
-												animate={{ opacity: 1, y: 0 }}
-												exit={{ opacity: 0, y: -5 }}
-												className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
-													passwordMessage.type === 'success'
-														? 'bg-green-50/50 border-green-200 text-green-800'
-														: 'bg-red-50/50 border-red-200 text-red-800'
-												}`}
-											>
-												{passwordMessage.type === 'success' ? (
-													<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
-												) : (
-													<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
-												)}
-												<span>{passwordMessage.text}</span>
-											</motion.div>
-										)}
-									</AnimatePresence>
-
-									{/* Submit Button */}
-									<div className="flex justify-end">
-										<button
-											type="submit"
-											disabled={
-												isSavingPassword || !newPassword || !confirmPassword
-											}
-											className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-										>
-											{isSavingPassword ? (
-												<>
-													<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-													Updating...
-												</>
-											) : (
-												'Update Password'
-											)}
-										</button>
-									</div>
-								</form>
-
-								{/* Subscription Management */}
-								<div className="pt-6 border-t border-black/5 space-y-4">
-									<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-										<CreditCard className="w-5 h-5 text-black/60" />
-										<h2 className="text-lg font-semibold text-black">
-											Subscription
-										</h2>
-									</div>
-
-									<div className="border border-black/10 bg-white/50 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-										<div className="space-y-1 max-w-md">
-											<h3 className="text-sm font-bold text-black">
-												{hasAccess ? 'Manage Subscription' : 'Upgrade to Pro'}
-											</h3>
-											<p className="text-xs text-black/50 leading-relaxed font-light">
-												{hasAccess
-													? 'View your current plan, update billing information, or cancel your subscription.'
-													: 'Unlock premium features, faster generation speeds, and higher limits by upgrading your plan.'}
-											</p>
-										</div>
-										<button
-											type="button"
-											onClick={
-												hasAccess
-													? handleManageSub
-													: () => setIsPricingModalOpen(true)
-											}
-											className="px-5 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
-										>
-											{hasAccess ? 'Manage Subscription' : 'View Plans'}
-										</button>
-									</div>
-								</div>
-
-								{/* Danger Zone: Account Deletion */}
-								<div className="pt-6 border-t border-black/5 space-y-4">
-									<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-										<ShieldAlert className="w-5 h-5 text-red-500" />
-										<h2 className="text-lg font-semibold text-black">
-											Danger Zone
-										</h2>
-									</div>
-
-									<div className="border border-red-200/60 bg-red-50/10 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-										<div className="space-y-1 max-w-md">
-											<h3 className="text-sm font-bold text-red-800">
-												Delete Account
-											</h3>
-											<p className="text-xs text-black/50 leading-relaxed font-light">
-												Once you delete your account, there is no going back.
-												All of your saved tattoo stencils, history, and metadata
-												will be permanently wiped.
-											</p>
-										</div>
-										<button
-											onClick={() => {
-												setDeleteError(null);
-												setDeleteConfirmText('');
-												setIsDeleteModalOpen(true);
-											}}
-											className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
-										>
-											Delete Account
-										</button>
-									</div>
-								</div>
-							</motion.div>
-						)}
-					</div>
-				</div>
-
-				{/* Deletion Confirmation Modal */}
-				<AnimatePresence>
-					{isDeleteModalOpen && (
-						<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-							{/* Backdrop */}
-							<motion.div
-								initial={{ opacity: 0 }}
-								animate={{ opacity: 1 }}
-								exit={{ opacity: 0 }}
-								onClick={() => !isDeleting && setIsDeleteModalOpen(false)}
-								className="absolute inset-0 bg-black/60 backdrop-blur-md"
-							/>
-
-							{/* Modal Box */}
-							<motion.div
-								initial={{ opacity: 0, scale: 0.95, y: 15 }}
-								animate={{ opacity: 1, scale: 1, y: 0 }}
-								exit={{ opacity: 0, scale: 0.95, y: 15 }}
-								transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-								className="bg-white w-full max-w-md border border-black/10 rounded-3xl shadow-2xl overflow-hidden relative z-10 p-6 md:p-8 flex flex-col gap-5 focus:outline-none"
-							>
-								{/* Close Button */}
-								<button
-									disabled={isDeleting}
-									onClick={() => setIsDeleteModalOpen(false)}
-									className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 text-black flex items-center justify-center transition-colors disabled:opacity-50"
-								>
-									<X className="w-4 h-4" />
-								</button>
-
-								<div className="flex flex-col items-center text-center mt-3 gap-3">
-									<div className="w-12 h-12 rounded-full bg-red-50 border border-red-100 flex items-center justify-center">
-										<ShieldAlert className="w-5 h-5 text-red-600" />
-									</div>
-									<h3 className="text-xl font-bold text-black tracking-tight">
-										Delete Account Permanently?
-									</h3>
-									<p className="text-xs text-black/65 font-light leading-relaxed">
-										This action cannot be undone. If you have an active
-										subscription, it will be canceled immediately and you will
-										not be refunded for any remaining time. To proceed, please
-										type the word{' '}
-										<strong className="text-red-700 font-semibold">
-											delete
-										</strong>{' '}
-										in the confirmation box below.
-									</p>
-								</div>
-
-								<div className="space-y-4">
-									<input
-										type="text"
-										placeholder="type 'delete' to confirm"
-										value={deleteConfirmText}
-										onChange={(e) => setDeleteConfirmText(e.target.value)}
-										disabled={isDeleting}
-										className="w-full px-4 py-3 border border-black/10 bg-white rounded-xl text-center text-black focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-light"
-									/>
-
-									{deleteError && (
-										<div className="p-3.5 bg-red-50/70 border border-red-100 rounded-xl text-xs text-red-700 leading-relaxed max-h-[180px] overflow-y-auto font-light whitespace-pre-wrap">
-											{deleteError}
-										</div>
+											<span>{passwordMessage.text}</span>
+										</motion.div>
 									)}
+								</AnimatePresence>
 
-									<div className="flex items-center gap-3">
-										<button
-											type="button"
-											onClick={() => setIsDeleteModalOpen(false)}
-											disabled={isDeleting}
-											className="flex-1 py-3 px-4 bg-black/5 hover:bg-black/10 rounded-full text-xs font-semibold text-black transition-colors text-center disabled:opacity-50"
-										>
-											Cancel
-										</button>
-										<button
-											type="button"
-											onClick={handleDeleteAccount}
-											disabled={
-												isDeleting ||
-												deleteConfirmText.toLowerCase() !== 'delete'
-											}
-											className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-colors text-center disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
-										>
-											{isDeleting ? (
-												<>
-													<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-													Deleting...
-												</>
-											) : (
-												'Delete Account'
-											)}
-										</button>
-									</div>
+								{/* Submit Button */}
+								<div className="flex justify-end">
+									<button
+										type="submit"
+										disabled={
+											isSavingPassword || !newPassword || !confirmPassword
+										}
+										className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+									>
+										{isSavingPassword ? (
+											<>
+												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+												Updating...
+											</>
+										) : (
+											'Update Password'
+										)}
+									</button>
 								</div>
-							</motion.div>
-						</div>
+							</form>
+
+							{/* Subscription Management */}
+							<div className="pt-6 border-t border-black/5 space-y-4">
+								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
+									<CreditCard className="w-5 h-5 text-black/60" />
+									<h2 className="text-lg font-semibold text-black">
+										Subscription
+									</h2>
+								</div>
+
+								<div className="border border-black/10 bg-white/50 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+									<div className="space-y-1 max-w-md">
+										<h3 className="text-sm font-bold text-black">
+											{hasAccess ? 'Manage Subscription' : 'Upgrade to Pro'}
+										</h3>
+										<p className="text-xs text-black/50 leading-relaxed font-light">
+											{hasAccess
+												? 'View your current plan, update billing information, or cancel your subscription.'
+												: 'Unlock premium features, faster generation speeds, and higher limits by upgrading your plan.'}
+										</p>
+									</div>
+									<button
+										type="button"
+										onClick={
+											hasAccess
+												? handleManageSub
+												: () => setIsPricingModalOpen(true)
+										}
+										className="px-5 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
+									>
+										{hasAccess ? 'Manage Subscription' : 'View Plans'}
+									</button>
+								</div>
+							</div>
+
+							{/* Danger Zone: Account Deletion */}
+							<div className="pt-6 border-t border-black/5 space-y-4">
+								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
+									<ShieldAlert className="w-5 h-5 text-red-500" />
+									<h2 className="text-lg font-semibold text-black">
+										Danger Zone
+									</h2>
+								</div>
+
+								<div className="border border-red-200/60 bg-red-50/10 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
+									<div className="space-y-1 max-w-md">
+										<h3 className="text-sm font-bold text-red-800">
+											Delete Account
+										</h3>
+										<p className="text-xs text-black/50 leading-relaxed font-light">
+											Once you delete your account, there is no going back.
+											All of your saved tattoo stencils, history, and metadata
+											will be permanently wiped.
+										</p>
+									</div>
+									<button
+										onClick={() => {
+											setDeleteError(null);
+											setDeleteConfirmText('');
+											setIsDeleteModalOpen(true);
+										}}
+										className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
+									>
+										Delete Account
+									</button>
+								</div>
+							</div>
+						</motion.div>
 					)}
-				</AnimatePresence>
-
-				{/* Auxiliary Login Modal */}
-				<LoginModal
-					isOpen={isLoginModalOpen}
-					onClose={() => setIsLoginModalOpen(false)}
-				/>
-
-				{/* Subscription redirect modal */}
-				<SubscriptionRedirectModal
-					isOpen={isSubModalOpen}
-					error={subError}
-					onErrorDismiss={() => setIsSubModalOpen(false)}
-				/>
-
-				{/* Pricing Modal */}
-				<PricingModal
-					isOpen={isPricingModalOpen}
-					onClose={() => setIsPricingModalOpen(false)}
-				/>
+				</div>
 			</div>
-		</Background>
+
+			{/* Deletion Confirmation Modal */}
+			<AnimatePresence>
+				{isDeleteModalOpen && (
+					<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+						{/* Backdrop */}
+						<motion.div
+							initial={{ opacity: 0 }}
+							animate={{ opacity: 1 }}
+							exit={{ opacity: 0 }}
+							onClick={() => !isDeleting && setIsDeleteModalOpen(false)}
+							className="absolute inset-0 bg-black/60 backdrop-blur-md"
+						/>
+
+						{/* Modal Box */}
+						<motion.div
+							initial={{ opacity: 0, scale: 0.95, y: 15 }}
+							animate={{ opacity: 1, scale: 1, y: 0 }}
+							exit={{ opacity: 0, scale: 0.95, y: 15 }}
+							transition={{ type: 'spring', damping: 25, stiffness: 350 }}
+							className="bg-white w-full max-w-md border border-black/10 rounded-3xl shadow-2xl overflow-hidden relative z-10 p-6 md:p-8 flex flex-col gap-5 focus:outline-none"
+						>
+							{/* Close Button */}
+							<button
+								disabled={isDeleting}
+								onClick={() => setIsDeleteModalOpen(false)}
+								className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 text-black flex items-center justify-center transition-colors disabled:opacity-50"
+							>
+								<X className="w-4 h-4" />
+							</button>
+
+							<div className="flex flex-col items-center text-center mt-3 gap-3">
+								<div className="w-12 h-12 rounded-full bg-red-50 border border-red-100 flex items-center justify-center">
+									<ShieldAlert className="w-5 h-5 text-red-600" />
+								</div>
+								<h3 className="text-xl font-bold text-black tracking-tight">
+									Delete Account Permanently?
+								</h3>
+								<p className="text-xs text-black/65 font-light leading-relaxed">
+									This action cannot be undone. If you have an active
+									subscription, it will be canceled immediately and you will
+									not be refunded for any remaining time. To proceed, please
+									type the word{' '}
+									<strong className="text-red-700 font-semibold">
+										delete
+									</strong>{' '}
+									in the confirmation box below.
+								</p>
+							</div>
+
+							<div className="space-y-4">
+								<input
+									type="text"
+									placeholder="type 'delete' to confirm"
+									value={deleteConfirmText}
+									onChange={(e) => setDeleteConfirmText(e.target.value)}
+									disabled={isDeleting}
+									className="w-full px-4 py-3 border border-black/10 bg-white rounded-xl text-center text-black focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-light"
+								/>
+
+								{deleteError && (
+									<div className="p-3.5 bg-red-50/70 border border-red-100 rounded-xl text-xs text-red-700 leading-relaxed max-h-[180px] overflow-y-auto font-light whitespace-pre-wrap">
+										{deleteError}
+									</div>
+								)}
+
+								<div className="flex items-center gap-3">
+									<button
+										type="button"
+										onClick={() => setIsDeleteModalOpen(false)}
+										disabled={isDeleting}
+										className="flex-1 py-3 px-4 bg-black/5 hover:bg-black/10 rounded-full text-xs font-semibold text-black transition-colors text-center disabled:opacity-50"
+									>
+										Cancel
+									</button>
+									<button
+										type="button"
+										onClick={handleDeleteAccount}
+										disabled={
+											isDeleting ||
+											deleteConfirmText.toLowerCase() !== 'delete'
+										}
+										className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-colors text-center disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
+									>
+										{isDeleting ? (
+											<>
+												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
+												Deleting...
+											</>
+										) : (
+											'Delete Account'
+										)}
+									</button>
+								</div>
+							</div>
+						</motion.div>
+					</div>
+				)}
+			</AnimatePresence>
+
+			{/* Auxiliary Login Modal */}
+			<LoginModal
+				isOpen={isLoginModalOpen}
+				onClose={() => setIsLoginModalOpen(false)}
+			/>
+
+			{/* Subscription redirect modal */}
+			<SubscriptionRedirectModal
+				isOpen={isSubModalOpen}
+				error={subError}
+				onErrorDismiss={() => setIsSubModalOpen(false)}
+			/>
+
+			{/* Pricing Modal */}
+			<PricingModal
+				isOpen={isPricingModalOpen}
+				onClose={() => setIsPricingModalOpen(false)}
+			/>
+		</div>
 	);
 }

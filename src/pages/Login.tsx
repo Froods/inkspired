@@ -40,7 +40,7 @@ export default function Login() {
 	};
 
 	return (
-		<div className="min-h-screen bg-white flex flex-col items-center justify-center relative px-6 py-12 font-sans">
+		<div className="min-h-screen flex flex-col items-center justify-center relative px-6 pt-12 sm:pt-24 pb-[24svh] max-[721px]:pb-[44vw] font-sans">
 			<AuthBrand />
 
 			{/* Content */}
