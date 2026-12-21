@@ -60,6 +60,7 @@
 }
 .auth-field input::placeholder { color: color-mix(in oklab, currentcolor 50%, transparent); }
 .auth-field input:focus { outline: 0; border-color: var(--ink); box-shadow: 0 0 0 3px #0001; }
+.auth-field input:disabled { color: #666; background: #f6f6f6; }
 .auth-field input:has(+ button) { padding-right: 50px; }
 .auth-field button {
 	position: absolute;
@@ -71,6 +72,7 @@
 	height: 44px;
 	color: #666;
 }
+.auth-field button svg { width: 18px; height: 18px; stroke-width: 1.65; }
 
 .auth-forgot, .auth-switch { font-size: 14px; }
 .auth-forgot { justify-self: end; margin-top: -4px; }

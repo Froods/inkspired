@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-	ChevronRight,
 	CreditCard,
 	Images,
 	LogIn,
@@ -167,7 +166,6 @@ export default function Sidebar({
 					<NavLink to="/profile" onClick={() => setMenuOpen(false)}>
 						<UserRound />
 						My Profile
-						<ChevronRight />
 					</NavLink>
 					<BillingAction
 						key={String(claims.sub)}

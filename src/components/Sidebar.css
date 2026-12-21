@@ -136,7 +136,6 @@
 .account-menu small { display: block; font-size: 80%; font-weight: 400; margin-top: 4px; color: var(--muted); }
 .account-menu :is(a, button) { width: 100%; padding: 0 12px; border-radius: 11px; }
 .account-menu svg { width: 18px; height: 18px; }
-.account-menu a svg:last-child { margin-left: auto; }
 .account-menu p { padding: 10px 12px; font-size: 14px; }
 
 @media (min-width: 721px) {

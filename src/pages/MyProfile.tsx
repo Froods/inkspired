@@ -1,52 +1,46 @@
-'use client';
-
-import { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import type { User } from '@supabase/supabase-js';
 import {
-	User as UserIcon,
-	Lock,
-	Eye,
-	EyeOff,
-	ShieldAlert,
-	CheckCircle2,
-	AlertCircle,
-	X,
-	ArrowRight,
-	Mail,
+	ArrowUpRight,
 	CreditCard,
+	Lock,
+	Trash2,
+	UserRound,
+	X,
 } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { useAuth } from '@/AuthContext';
 import Sidebar from '@/components/Sidebar';
 import LoginModal from '@/components/LoginModal';
 import { useBilling } from '@/components/useBilling';
+import { AuthField } from '@/components/AuthLayout';
+import './MyProfile.css';
+
+type Message = { type: 'success' | 'error'; text: string } | null;
+
+const errorText = (err: unknown, fallback: string) =>
+	err instanceof Error && err.message ? err.message : fallback;
 
 export default function MyProfile() {
 	const { claims, supabase } = useAuth();
 	const navigate = useNavigate();
+	const reduceMotion = useReducedMotion();
 
 	// User state
-	const [user, setUser] = useState<any>(null);
+	const [user, setUser] = useState<User | null>(null);
 	const [loadingUser, setLoadingUser] = useState(true);
 
 	// Form states
 	const [displayName, setDisplayName] = useState('');
 	const [isSavingName, setIsSavingName] = useState(false);
-	const [nameMessage, setNameMessage] = useState<{
-		type: 'success' | 'error';
-		text: string;
-	} | null>(null);
+	const [nameMessage, setNameMessage] = useState<Message>(null);
 
 	// Password change states
 	const [newPassword, setNewPassword] = useState('');
 	const [confirmPassword, setConfirmPassword] = useState('');
-	const [showNewPassword, setShowNewPassword] = useState(false);
-	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 	const [isSavingPassword, setIsSavingPassword] = useState(false);
-	const [passwordMessage, setPasswordMessage] = useState<{
-		type: 'success' | 'error';
-		text: string;
-	} | null>(null);
+	const [passwordMessage, setPasswordMessage] = useState<Message>(null);
 
 	// Deletion states
 	const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
@@ -59,6 +53,7 @@ export default function MyProfile() {
 
 	const { openBilling, billingDialogs } = useBilling();
 	const [hasAccess, setHasAccess] = useState<boolean>();
+	const [credits, setCredits] = useState<number | null>(null);
 
 	// Fetch latest user data from Supabase Auth
 	useEffect(() => {
@@ -83,15 +78,16 @@ export default function MyProfile() {
 							'',
 					);
 
-					// Fetch profile to check has_access
+					// Fetch profile to check has_access and the remaining drops
 					const { data: profile } = await supabase
 						.from('profiles')
-						.select('has_access')
+						.select('has_access, credits')
 						.eq('user_id', user.id)
 						.single();
 
 					if (profile) {
 						setHasAccess(profile.has_access);
+						setCredits(profile.credits ?? null);
 					}
 				}
 			} catch (err) {
@@ -131,11 +127,11 @@ export default function MyProfile() {
 				type: 'success',
 				text: 'Display name updated successfully!',
 			});
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Failed to update display name:', err);
 			setNameMessage({
 				type: 'error',
-				text: err.message || 'Failed to update display name.',
+				text: errorText(err, 'Failed to update display name.'),
 			});
 		} finally {
 			setIsSavingName(false);
@@ -175,11 +171,11 @@ export default function MyProfile() {
 			});
 			setNewPassword('');
 			setConfirmPassword('');
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Failed to update password:', err);
 			setPasswordMessage({
 				type: 'error',
-				text: err.message || 'Failed to update password.',
+				text: errorText(err, 'Failed to update password.'),
 			});
 		} finally {
 			setIsSavingPassword(false);
@@ -200,447 +196,197 @@ export default function MyProfile() {
 			await supabase.auth.signOut();
 			setIsDeleteModalOpen(false);
 			navigate('/');
-		} catch (err: any) {
+		} catch (err: unknown) {
 			console.error('Account deletion error:', err);
 			setDeleteError(
-				err.message || 'Failed to delete account. Please try again.',
+				errorText(err, 'Failed to delete account. Please try again.'),
 			);
 		} finally {
 			setIsDeleting(false);
 		}
 	};
 
+	const plan = hasAccess
+		? 'Premium · Unlimited designs'
+		: credits === null
+			? 'Free trial'
+			: `Free trial · ${credits} drop${credits === 1 ? '' : 's'} remaining`;
+
+	let content;
+	if (!claims) {
+		content = (
+			<section className="profile-notice">
+				<Lock />
+				<h1>Access restricted</h1>
+				<p>Log in to manage your account.</p>
+				<button
+					type="button"
+					className="profile-cta"
+					onClick={() => setIsLoginModalOpen(true)}
+				>
+					Log in or sign up
+				</button>
+			</section>
+		);
+	} else {
+		content = (
+			<section className="profile-settings" aria-busy={loadingUser}>
+				<h1>
+					My <em>Profile</em>
+				</h1>
+				<p>Manage your details, password and subscription.</p>
+
+				{loadingUser ? (
+					<section className="profile-loading" role="status">
+						<img src="/ink-drop.svg" alt="" />
+						<p>Loading your profile…</p>
+					</section>
+				) : (
+					<>
+						<form
+							onSubmit={handleSaveName}
+							onChange={() => setNameMessage(null)}
+						>
+							<h2>
+								<UserRound />
+								Profile details
+							</h2>
+							<AuthField
+								label="Email address"
+								type="email"
+								value={user?.email || ''}
+								onChange={() => {}}
+								disabled
+							/>
+							<AuthField
+								label="Display name"
+								name="display-name"
+								autoComplete="nickname"
+								value={displayName}
+								onChange={setDisplayName}
+							/>
+							<div className="profile-row">
+								<ProfileMessage message={nameMessage} />
+								<button
+									type="submit"
+									className="profile-cta"
+									disabled={isSavingName}
+								>
+									{isSavingName ? 'Saving…' : 'Save changes'}
+								</button>
+							</div>
+						</form>
+
+						<form
+							onSubmit={handleSavePassword}
+							onChange={() => setPasswordMessage(null)}
+						>
+							<h2>
+								<Lock />
+								Update password
+							</h2>
+							<div className="profile-pair">
+								<AuthField
+									label="New password"
+									type="password"
+									name="new-password"
+									autoComplete="new-password"
+									value={newPassword}
+									onChange={setNewPassword}
+								/>
+								<AuthField
+									label="Confirm password"
+									type="password"
+									name="confirm-password"
+									autoComplete="new-password"
+									value={confirmPassword}
+									onChange={setConfirmPassword}
+								/>
+							</div>
+							<div className="profile-row">
+								<ProfileMessage message={passwordMessage} />
+								<button
+									type="submit"
+									className="profile-cta"
+									disabled={
+										isSavingPassword || !newPassword || !confirmPassword
+									}
+								>
+									{isSavingPassword ? 'Updating…' : 'Update password'}
+								</button>
+							</div>
+						</form>
+
+						<section>
+							<h2>
+								<CreditCard />
+								Subscription
+							</h2>
+							<div className="profile-row">
+								<p>{plan}</p>
+								<button
+									type="button"
+									className="profile-cta"
+									onClick={() => openBilling(!!hasAccess)}
+								>
+									{hasAccess ? 'Manage subscription' : 'View plans'}
+									<ArrowUpRight />
+								</button>
+							</div>
+						</section>
+
+						<section>
+							<h2>
+								<Trash2 />
+								Delete account
+							</h2>
+							<div className="profile-row">
+								<p>Permanently remove your account and saved designs.</p>
+								<button
+									type="button"
+									className="profile-outline profile-danger"
+									onClick={() => {
+										setDeleteError(null);
+										setDeleteConfirmText('');
+										setIsDeleteModalOpen(true);
+									}}
+								>
+									Delete account
+								</button>
+							</div>
+						</section>
+					</>
+				)}
+			</section>
+		);
+	}
+
 	return (
-		<div className="relative min-h-screen w-full flex bg-transparent font-sans overflow-x-hidden select-none">
-			{/* Persistent Navigation Sidebar */}
+		<>
 			<Sidebar
 				onLoginClick={() => setIsLoginModalOpen(true)}
 				hasAccess={hasAccess}
 				onBilling={openBilling}
 			/>
+			<motion.main
+				className="profile-stage"
+				initial={reduceMotion ? false : { opacity: 0.35, y: 12 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+			>
+				{content}
+			</motion.main>
 
-			{/* Page Content Container */}
-			<div className="studio-content flex-1 min-w-0 min-h-screen relative z-10 flex flex-col justify-center">
-				<div className="max-w-2xl mx-auto w-full flex-1 flex flex-col justify-center py-6">
-					{/* Header Section */}
-					<div className="flex flex-col mb-8 border-b border-black/5 pb-6">
-						<h1 className="text-3xl md:text-5xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-b from-black/80 to-black">
-							My Profile
-						</h1>
-						<p className="text-sm md:text-base text-black/50 mt-2 font-light">
-							Manage your public identity, account security, and deletion
-							settings.
-						</p>
-					</div>
-
-					{/* Loading State */}
-					{claims && loadingUser ? (
-						<div className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl flex items-center justify-center min-h-[300px]">
-							<div className="flex flex-col items-center gap-3">
-								<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500" />
-								<span className="text-sm text-black/40 font-light">
-									Loading profile details...
-								</span>
-							</div>
-						</div>
-					) : !claims ? (
-						/* --- LOGGED OUT / LOCKED STATE --- */
-						<motion.div
-							initial={{ opacity: 0, scale: 0.95 }}
-							animate={{ opacity: 1, scale: 1 }}
-							className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl text-center shadow-xl shadow-black/[0.02] flex flex-col items-center max-w-md mx-auto self-center"
-						>
-							<div className="w-16 h-16 rounded-3xl bg-black/[0.03] border border-black/5 flex items-center justify-center mb-6">
-								<Lock className="w-6 h-6 text-black/60" />
-							</div>
-
-							<h2 className="text-2xl font-semibold text-black tracking-tight mb-3">
-								Access Restricted
-							</h2>
-							<p className="text-black/60 text-sm leading-relaxed mb-8 font-light">
-								Please sign in to view and edit your profile settings,
-								including display name, password updates, and account
-								configurations.
-							</p>
-
-							<button
-								onClick={() => setIsLoginModalOpen(true)}
-								className="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-500 to-blue-500/90 text-white rounded-full text-sm font-semibold hover:from-blue-600 hover:to-blue-600/90 transition-all shadow-lg shadow-blue-500/20 active:scale-[0.98]"
-							>
-								Log in or sign up
-								<ArrowRight className="w-4 h-4" />
-							</button>
-						</motion.div>
-					) : (
-						/* --- LOGGED IN VIEW --- */
-						<motion.div
-							initial={{ opacity: 0, y: 15 }}
-							animate={{ opacity: 1, y: 0 }}
-							transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-							className="bg-white/40 backdrop-blur-xl border border-black/10 p-8 rounded-3xl shadow-xl shadow-black/[0.02] space-y-10"
-						>
-							{/* Form 1: General Info & Display Name */}
-							<form onSubmit={handleSaveName} className="space-y-5">
-								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-									<UserIcon className="w-5 h-5 text-black/60" />
-									<h2 className="text-lg font-semibold text-black">
-										Profile Details
-									</h2>
-								</div>
-
-								{/* Read-only Email Field */}
-								<div className="space-y-2">
-									<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-										Email Address
-									</label>
-									<div className="relative">
-										<input
-											type="email"
-											disabled
-											value={user?.email || ''}
-											className="w-full px-5 py-3.5 border border-black/5 bg-black/[0.02] rounded-2xl text-black/45 cursor-not-allowed select-text font-light"
-										/>
-										<div className="absolute right-4 top-1/2 -translate-y-1/2 text-black/25">
-											<Mail className="w-4 h-4" />
-										</div>
-									</div>
-								</div>
-
-								{/* Display Name Input */}
-								<div className="space-y-2">
-									<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-										Display Name
-									</label>
-									<input
-										type="text"
-										placeholder="e.g. John Doe"
-										value={displayName}
-										onChange={(e) => setDisplayName(e.target.value)}
-										className="w-full px-5 py-3.5 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-									/>
-								</div>
-
-								{/* Display Name Messages */}
-								<AnimatePresence mode="wait">
-									{nameMessage && (
-										<motion.div
-											initial={{ opacity: 0, y: -5 }}
-											animate={{ opacity: 1, y: 0 }}
-											exit={{ opacity: 0, y: -5 }}
-											className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
-												nameMessage.type === 'success'
-													? 'bg-green-50/50 border-green-200 text-green-800'
-													: 'bg-red-50/50 border-red-200 text-red-800'
-											}`}
-										>
-											{nameMessage.type === 'success' ? (
-												<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
-											) : (
-												<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
-											)}
-											<span>{nameMessage.text}</span>
-										</motion.div>
-									)}
-								</AnimatePresence>
-
-								{/* Submit Button */}
-								<div className="flex justify-end">
-									<button
-										type="submit"
-										disabled={isSavingName}
-										className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-									>
-										{isSavingName ? (
-											<>
-												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-												Saving...
-											</>
-										) : (
-											'Save Display Name'
-										)}
-									</button>
-								</div>
-							</form>
-
-							{/* Form 2: Password Change */}
-							<form
-								onSubmit={handleSavePassword}
-								className="space-y-5 pt-4 border-t border-black/5"
-							>
-								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-									<Lock className="w-5 h-5 text-black/60" />
-									<h2 className="text-lg font-semibold text-black">
-										Update Password
-									</h2>
-								</div>
-
-								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									{/* New Password */}
-									<div className="space-y-2">
-										<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-											New Password
-										</label>
-										<div className="relative">
-											<input
-												type={showNewPassword ? 'text' : 'password'}
-												placeholder="••••••••"
-												value={newPassword}
-												onChange={(e) => setNewPassword(e.target.value)}
-												className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-											/>
-											<button
-												type="button"
-												onClick={() => setShowNewPassword(!showNewPassword)}
-												className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
-											>
-												{showNewPassword ? (
-													<EyeOff className="w-4 h-4" />
-												) : (
-													<Eye className="w-4 h-4" />
-												)}
-											</button>
-										</div>
-									</div>
-
-									{/* Confirm New Password */}
-									<div className="space-y-2">
-										<label className="text-xs font-bold text-black/40 uppercase tracking-widest block">
-											Confirm Password
-										</label>
-										<div className="relative">
-											<input
-												type={showConfirmPassword ? 'text' : 'password'}
-												placeholder="••••••••"
-												value={confirmPassword}
-												onChange={(e) => setConfirmPassword(e.target.value)}
-												className="w-full px-5 py-3.5 pr-12 border border-black/10 bg-white/50 rounded-2xl text-black focus:outline-none focus:border-black/30 focus:ring-1 focus:ring-black/30 transition-all font-light"
-											/>
-											<button
-												type="button"
-												onClick={() =>
-													setShowConfirmPassword(!showConfirmPassword)
-												}
-												className="absolute right-4 top-1/2 -translate-y-1/2 text-black/40 hover:text-black/60"
-											>
-												{showConfirmPassword ? (
-													<EyeOff className="w-4 h-4" />
-												) : (
-													<Eye className="w-4 h-4" />
-												)}
-											</button>
-										</div>
-									</div>
-								</div>
-
-								{/* Password Messages */}
-								<AnimatePresence mode="wait">
-									{passwordMessage && (
-										<motion.div
-											initial={{ opacity: 0, y: -5 }}
-											animate={{ opacity: 1, y: 0 }}
-											exit={{ opacity: 0, y: -5 }}
-											className={`flex items-start gap-2.5 p-3.5 rounded-2xl border text-sm font-light leading-relaxed ${
-												passwordMessage.type === 'success'
-													? 'bg-green-50/50 border-green-200 text-green-800'
-													: 'bg-red-50/50 border-red-200 text-red-800'
-											}`}
-										>
-											{passwordMessage.type === 'success' ? (
-												<CheckCircle2 className="w-4 h-4 shrink-0 text-green-600 mt-0.5" />
-											) : (
-												<AlertCircle className="w-4 h-4 shrink-0 text-red-600 mt-0.5" />
-											)}
-											<span>{passwordMessage.text}</span>
-										</motion.div>
-									)}
-								</AnimatePresence>
-
-								{/* Submit Button */}
-								<div className="flex justify-end">
-									<button
-										type="submit"
-										disabled={
-											isSavingPassword || !newPassword || !confirmPassword
-										}
-										className="px-6 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-									>
-										{isSavingPassword ? (
-											<>
-												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-												Updating...
-											</>
-										) : (
-											'Update Password'
-										)}
-									</button>
-								</div>
-							</form>
-
-							{/* Subscription Management */}
-							<div className="pt-6 border-t border-black/5 space-y-4">
-								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-									<CreditCard className="w-5 h-5 text-black/60" />
-									<h2 className="text-lg font-semibold text-black">
-										Subscription
-									</h2>
-								</div>
-
-								<div className="border border-black/10 bg-white/50 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-									<div className="space-y-1 max-w-md">
-										<h3 className="text-sm font-bold text-black">
-											{hasAccess ? 'Manage Subscription' : 'Upgrade to Pro'}
-										</h3>
-										<p className="text-xs text-black/50 leading-relaxed font-light">
-											{hasAccess
-												? 'View your current plan, update billing information, or cancel your subscription.'
-												: 'Unlock premium features, faster generation speeds, and higher limits by upgrading your plan.'}
-										</p>
-									</div>
-									<button
-										type="button"
-										onClick={() => openBilling(!!hasAccess)}
-										className="px-5 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
-									>
-										{hasAccess ? 'Manage Subscription' : 'View Plans'}
-									</button>
-								</div>
-							</div>
-
-							{/* Danger Zone: Account Deletion */}
-							<div className="pt-6 border-t border-black/5 space-y-4">
-								<div className="flex items-center gap-2 border-b border-black/5 pb-3">
-									<ShieldAlert className="w-5 h-5 text-red-500" />
-									<h2 className="text-lg font-semibold text-black">
-										Danger Zone
-									</h2>
-								</div>
-
-								<div className="border border-red-200/60 bg-red-50/10 p-6 rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-5">
-									<div className="space-y-1 max-w-md">
-										<h3 className="text-sm font-bold text-red-800">
-											Delete Account
-										</h3>
-										<p className="text-xs text-black/50 leading-relaxed font-light">
-											Once you delete your account, there is no going back.
-											All of your saved tattoo stencils, history, and metadata
-											will be permanently wiped.
-										</p>
-									</div>
-									<button
-										onClick={() => {
-											setDeleteError(null);
-											setDeleteConfirmText('');
-											setIsDeleteModalOpen(true);
-										}}
-										className="px-5 py-3 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
-									>
-										Delete Account
-									</button>
-								</div>
-							</div>
-						</motion.div>
-					)}
-				</div>
-			</div>
-
-			{/* Deletion Confirmation Modal */}
-			<AnimatePresence>
-				{isDeleteModalOpen && (
-					<div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-						{/* Backdrop */}
-						<motion.div
-							initial={{ opacity: 0 }}
-							animate={{ opacity: 1 }}
-							exit={{ opacity: 0 }}
-							onClick={() => !isDeleting && setIsDeleteModalOpen(false)}
-							className="absolute inset-0 bg-black/60 backdrop-blur-md"
-						/>
-
-						{/* Modal Box */}
-						<motion.div
-							initial={{ opacity: 0, scale: 0.95, y: 15 }}
-							animate={{ opacity: 1, scale: 1, y: 0 }}
-							exit={{ opacity: 0, scale: 0.95, y: 15 }}
-							transition={{ type: 'spring', damping: 25, stiffness: 350 }}
-							className="bg-white w-full max-w-md border border-black/10 rounded-3xl shadow-2xl overflow-hidden relative z-10 p-6 md:p-8 flex flex-col gap-5 focus:outline-none"
-						>
-							{/* Close Button */}
-							<button
-								disabled={isDeleting}
-								onClick={() => setIsDeleteModalOpen(false)}
-								className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 text-black flex items-center justify-center transition-colors disabled:opacity-50"
-							>
-								<X className="w-4 h-4" />
-							</button>
-
-							<div className="flex flex-col items-center text-center mt-3 gap-3">
-								<div className="w-12 h-12 rounded-full bg-red-50 border border-red-100 flex items-center justify-center">
-									<ShieldAlert className="w-5 h-5 text-red-600" />
-								</div>
-								<h3 className="text-xl font-bold text-black tracking-tight">
-									Delete Account Permanently?
-								</h3>
-								<p className="text-xs text-black/65 font-light leading-relaxed">
-									This action cannot be undone. If you have an active
-									subscription, it will be canceled immediately and you will
-									not be refunded for any remaining time. To proceed, please
-									type the word{' '}
-									<strong className="text-red-700 font-semibold">
-										delete
-									</strong>{' '}
-									in the confirmation box below.
-								</p>
-							</div>
-
-							<div className="space-y-4">
-								<input
-									type="text"
-									placeholder="type 'delete' to confirm"
-									value={deleteConfirmText}
-									onChange={(e) => setDeleteConfirmText(e.target.value)}
-									disabled={isDeleting}
-									className="w-full px-4 py-3 border border-black/10 bg-white rounded-xl text-center text-black focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition-all font-light"
-								/>
-
-								{deleteError && (
-									<div className="p-3.5 bg-red-50/70 border border-red-100 rounded-xl text-xs text-red-700 leading-relaxed max-h-[180px] overflow-y-auto font-light whitespace-pre-wrap">
-										{deleteError}
-									</div>
-								)}
-
-								<div className="flex items-center gap-3">
-									<button
-										type="button"
-										onClick={() => setIsDeleteModalOpen(false)}
-										disabled={isDeleting}
-										className="flex-1 py-3 px-4 bg-black/5 hover:bg-black/10 rounded-full text-xs font-semibold text-black transition-colors text-center disabled:opacity-50"
-									>
-										Cancel
-									</button>
-									<button
-										type="button"
-										onClick={handleDeleteAccount}
-										disabled={
-											isDeleting ||
-											deleteConfirmText.toLowerCase() !== 'delete'
-										}
-										className="flex-1 py-3 px-4 bg-red-600 hover:bg-red-700 text-white rounded-full text-xs font-semibold transition-colors text-center disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-1.5"
-									>
-										{isDeleting ? (
-											<>
-												<div className="w-3.5 h-3.5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
-												Deleting...
-											</>
-										) : (
-											'Delete Account'
-										)}
-									</button>
-								</div>
-							</div>
-						</motion.div>
-					</div>
-				)}
-			</AnimatePresence>
+			{isDeleteModalOpen && (
+				<DeleteAccountDialog
+					confirmText={deleteConfirmText}
+					onConfirmTextChange={setDeleteConfirmText}
+					deleting={isDeleting}
+					error={deleteError}
+					onDelete={() => void handleDeleteAccount()}
+					onClose={() => !isDeleting && setIsDeleteModalOpen(false)}
+				/>
+			)}
 
 			{/* Auxiliary Login Modal */}
 			<LoginModal
@@ -649,6 +395,112 @@ export default function MyProfile() {
 			/>
 
 			{billingDialogs}
-		</div>
+		</>
+	);
+}
+
+function ProfileMessage({ message }: { message: Message }) {
+	return (
+		<small
+			className="profile-message"
+			data-type={message?.type}
+			role={message?.type === 'error' ? 'alert' : 'status'}
+		>
+			{message?.text ?? ''}
+		</small>
+	);
+}
+
+function DeleteAccountDialog({
+	confirmText,
+	onConfirmTextChange,
+	deleting,
+	error,
+	onDelete,
+	onClose,
+}: {
+	confirmText: string;
+	onConfirmTextChange: (value: string) => void;
+	deleting: boolean;
+	error: string | null;
+	onDelete: () => void;
+	onClose: () => void;
+}) {
+	const dialogRef = useRef<HTMLDialogElement>(null);
+
+	// Native modal dialog: backdrop, focus trap and Escape; focus starts on Close.
+	useEffect(() => {
+		const dialog = dialogRef.current;
+		if (!dialog) return;
+		if (!dialog.open) dialog.showModal();
+		dialog
+			.querySelector<HTMLButtonElement>('.profile-dialog-close')
+			?.focus({ preventScroll: true });
+		return () => dialog.close();
+	}, []);
+
+	return (
+		<dialog
+			ref={dialogRef}
+			className="profile-dialog"
+			aria-labelledby="delete-title"
+			onCancel={(event) => {
+				event.preventDefault();
+				onClose();
+			}}
+			onClick={(event) => {
+				if (event.target === event.currentTarget) onClose();
+			}}
+		>
+			<div className="profile-dialog-body">
+				<button
+					type="button"
+					className="profile-dialog-close"
+					onClick={onClose}
+					disabled={deleting}
+					aria-label="Close"
+				>
+					<X />
+				</button>
+				<Trash2 className="profile-dialog-icon" />
+				<h2 id="delete-title">Delete account?</h2>
+				<p>
+					This permanently removes your profile and saved designs. An active
+					subscription is canceled immediately, with no refund for remaining
+					time. Type <b>delete</b> to confirm.
+				</p>
+				<input
+					aria-label="Type delete to confirm"
+					placeholder="delete"
+					autoComplete="off"
+					value={confirmText}
+					onChange={(event) => onConfirmTextChange(event.target.value)}
+					disabled={deleting}
+				/>
+				{error && (
+					<p className="profile-dialog-error" role="alert">
+						{error}
+					</p>
+				)}
+				<div className="profile-dialog-row">
+					<button
+						type="button"
+						className="profile-outline"
+						onClick={onClose}
+						disabled={deleting}
+					>
+						Cancel
+					</button>
+					<button
+						type="button"
+						className="profile-cta profile-danger"
+						onClick={onDelete}
+						disabled={deleting || confirmText.toLowerCase() !== 'delete'}
+					>
+						{deleting ? 'Deleting…' : 'Delete account'}
+					</button>
+				</div>
+			</div>
+		</dialog>
 	);
 }
