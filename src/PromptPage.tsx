@@ -1,5 +1,3 @@
-'use client';
-
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import PromptInput from './components/PromptInput';

@@ -1,8 +1,3 @@
-.studio-content {
-	margin-left: var(--rail);
-	padding: 100px 5vw 58px;
-}
-
 .studio-rail {
 	position: fixed;
 	inset: 0 auto 0 0;
@@ -154,7 +149,6 @@
 }
 
 @media (max-width: 720px) {
-	.studio-content { padding-block: 88px calc(93px + env(safe-area-inset-bottom)); }
 	.studio-rail {
 		inset: auto 0 0;
 		width: 100%;

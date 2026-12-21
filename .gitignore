@@ -40,3 +40,6 @@ lora_trainingsets/*
 .claude
 .vscode
 lora_trainingsets
+
+# Supabase
+supabase/.temp
