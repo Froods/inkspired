@@ -1,11 +1,8 @@
-'use client';
-
 import { useState } from 'react';
 import { useAuth } from '@/AuthContext';
-import { AuthBrand } from '@/components/Wordmark';
-import { useNavigate } from 'react-router';
-import { Link } from 'react-router';
-import { Eye, EyeOff } from 'lucide-react';
+import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
+import { Link, useNavigate } from 'react-router';
+import { ArrowRight } from 'lucide-react';
 
 export default function Login() {
 	const { supabase } = useAuth();
@@ -13,7 +10,6 @@ export default function Login() {
 
 	const [email, setEmail] = useState('');
 	const [password, setPassword] = useState('');
-	const [showPassword, setShowPassword] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
 
@@ -36,80 +32,49 @@ export default function Login() {
 			navigate('/');
 		}
 		// On success, Supabase triggers onAuthStateChange in AuthContext,
-		// which updates claims automatically. Redirect logic can be added here.
+		// which updates claims automatically.
 	};
 
 	return (
-		<div className="min-h-screen flex flex-col items-center justify-center relative px-6 pt-12 sm:pt-24 pb-[24svh] max-[721px]:pb-[44vw] font-sans">
-			<AuthBrand />
-
-			{/* Content */}
-			<div className="w-full max-w-[400px] mt-16 sm:mt-0 text-center">
-				<h2 className="text-[2.25rem] font-medium text-[#111111] mb-3">
-					Log in with email
-				</h2>
-				<p className="text-[1.05rem] text-[#555555] mb-8 leading-relaxed">
-					Enter your email and password to log in.
-				</p>
-				<form className="space-y-5" onSubmit={(e) => e.preventDefault()}>
-					<input
-						type="email"
-						name="Email"
-						placeholder="Email"
-						value={email}
-						onChange={(e) => setEmail(e.target.value)}
-						className="w-full px-6 py-[1.1rem] border border-gray-300 rounded-full text-lg placeholder:text-gray-500 focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500 transition-colors"
-					/>
-
-					<div className="relative w-full">
-						<input
-							type={showPassword ? 'text' : 'password'}
-							name="Password"
-							placeholder="Password"
-							value={password}
-							onChange={(e) => setPassword(e.target.value)}
-							className="w-full px-6 py-[1.1rem] pr-14 border border-gray-300 rounded-full text-lg placeholder:text-gray-500 focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500 transition-colors"
-						/>
-						<button
-							type="button"
-							onClick={() => setShowPassword(!showPassword)}
-							className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-						>
-							{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-						</button>
-					</div>
-
-					<button
-						onClick={handleLogin}
-						disabled={loading}
-						type="submit"
-						className="w-full py-[1.1rem] px-6 bg-[#111111] hover:bg-black text-white text-lg font-medium rounded-full transition-colors"
-					>
-						{loading ? 'Logging in...' : 'Log in'}
-					</button>
-				</form>
-				<div className="pt-3">
-					{error && (
-						<p
-							className="text-[1.05rem] leading-relaxed"
-							style={{ color: 'red' }}
-						>
-							{error}
-						</p>
-					)}
-					<p>
-						New to inkspired?<span> </span>
-						<Link to="/signup">
-							<u>Create an account</u>
-						</Link>
-					</p>
-					<p className="mt-2">
-						<Link to="/forgot-password">
-							<u>Forgot password?</u>
-						</Link>
-					</p>
-				</div>
+		<AuthLayout>
+			<h1>
+				Welcome <em>back.</em>
+			</h1>
+			<p>Log in to create and revisit your designs.</p>
+			<form
+				onSubmit={(e) => {
+					e.preventDefault();
+					if (!loading) void handleLogin();
+				}}
+			>
+				<AuthField
+					label="Email"
+					type="email"
+					name="email"
+					autoComplete="email"
+					value={email}
+					onChange={setEmail}
+				/>
+				<AuthField
+					label="Password"
+					type="password"
+					name="password"
+					autoComplete="current-password"
+					value={password}
+					onChange={setPassword}
+				/>
+				<Link className="auth-forgot" to="/forgot-password">
+					Forgot password?
+				</Link>
+				{error && <AuthError>{error}</AuthError>}
+				<button className="auth-cta" type="submit" disabled={loading}>
+					{loading ? 'Logging in…' : 'Log in'}
+					<ArrowRight />
+				</button>
+			</form>
+			<div className="auth-switch">
+				New to Inkspired? <Link to="/signup">Create an account</Link>
 			</div>
-		</div>
+		</AuthLayout>
 	);
 }

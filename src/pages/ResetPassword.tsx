@@ -1,10 +1,8 @@
-'use client';
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/AuthContext';
-import { AuthBrand } from '@/components/Wordmark';
+import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
 import { useNavigate, Link } from 'react-router';
-import { Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Check } from 'lucide-react';
 
 export default function ResetPassword() {
 	const { supabase } = useAuth();
@@ -12,8 +10,6 @@ export default function ResetPassword() {
 
 	const [password, setPassword] = useState('');
 	const [confirmPassword, setConfirmPassword] = useState('');
-	const [showPassword, setShowPassword] = useState(false);
-	const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
 	const [error, setError] = useState<string | null>(null);
 	const [loading, setLoading] = useState(false);
@@ -60,91 +56,55 @@ export default function ResetPassword() {
 		}
 	};
 
+	if (success) {
+		return (
+			<AuthLayout>
+				<Check />
+				<h1>Password updated</h1>
+				<p>You can now log in with your new password.</p>
+				<small role="status">Redirecting to login…</small>
+				<Link className="auth-cta" to="/login">
+					Continue to login
+					<ArrowRight />
+				</Link>
+			</AuthLayout>
+		);
+	}
+
 	return (
-		<div className="min-h-screen flex flex-col items-center justify-center relative px-6 pt-12 sm:pt-24 pb-[24svh] max-[721px]:pb-[44vw] font-sans">
-			<AuthBrand />
-
-			{/* Content */}
-			<div className="w-full max-w-[400px] mt-16 sm:mt-0 text-center">
-				<h2 className="text-[2.25rem] font-medium text-[#111111] mb-3">
-					{success ? 'Success!' : 'Set new password'}
-				</h2>
-				<p className="text-[1.05rem] text-[#555555] mb-8 leading-relaxed">
-					{success
-						? 'Your password has been updated. Redirecting to login page...'
-						: 'Please enter and confirm your new password below.'}
-				</p>
-
-				{!success && (
-					<form className="space-y-5" onSubmit={handleSubmit}>
-						<div className="relative w-full">
-							<input
-								type={showPassword ? 'text' : 'password'}
-								id="password"
-								name="password"
-								placeholder="New password"
-								autoComplete="new-password"
-								required
-								value={password}
-								onChange={(e) => setPassword(e.target.value)}
-								className="w-full px-6 py-[1.1rem] pr-14 border border-gray-300 rounded-full text-lg placeholder:text-gray-500 focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500 transition-colors"
-							/>
-							<button
-								type="button"
-								onClick={() => setShowPassword(!showPassword)}
-								className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-							>
-								{showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-							</button>
-						</div>
-
-						<div className="relative w-full">
-							<input
-								type={showConfirmPassword ? 'text' : 'password'}
-								id="confirm-password"
-								name="confirm-password"
-								placeholder="Confirm password"
-								autoComplete="new-password"
-								required
-								value={confirmPassword}
-								onChange={(e) => setConfirmPassword(e.target.value)}
-								className="w-full px-6 py-[1.1rem] pr-14 border border-gray-300 rounded-full text-lg placeholder:text-gray-500 focus:outline-none focus:border-gray-500 focus:ring-1 focus:ring-gray-500 transition-colors"
-							/>
-							<button
-								type="button"
-								onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-								className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 focus:outline-none"
-							>
-								{showConfirmPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
-							</button>
-						</div>
-
-						<button
-							disabled={loading}
-							type="submit"
-							className="w-full py-[1.1rem] px-6 bg-[#111111] hover:bg-black text-white text-lg font-medium rounded-full transition-colors disabled:opacity-55"
-						>
-							{loading ? 'Saving...' : 'Update password'}
-						</button>
-					</form>
-				)}
-
-				<div className="pt-5">
-					{error && (
-						<p
-							className="text-[1.05rem] leading-relaxed mb-4"
-							style={{ color: 'red' }}
-						>
-							{error}
-						</p>
-					)}
-					<p>
-						<Link to="/login">
-							<u>Back to login</u>
-						</Link>
-					</p>
-				</div>
+		<AuthLayout>
+			<h1>
+				New <em>password.</em>
+			</h1>
+			<p>Choose a new password for your account.</p>
+			<form onSubmit={handleSubmit}>
+				<AuthField
+					label="New password"
+					type="password"
+					name="password"
+					autoComplete="new-password"
+					required
+					value={password}
+					onChange={setPassword}
+				/>
+				<AuthField
+					label="Confirm password"
+					type="password"
+					name="confirm-password"
+					autoComplete="new-password"
+					required
+					value={confirmPassword}
+					onChange={setConfirmPassword}
+				/>
+				{error && <AuthError>{error}</AuthError>}
+				<button className="auth-cta" type="submit" disabled={loading}>
+					{loading ? 'Saving…' : 'Update password'}
+					<ArrowRight />
+				</button>
+			</form>
+			<div className="auth-switch">
+				<Link to="/login">Back to login</Link>
 			</div>
-		</div>
+		</AuthLayout>
 	);
 }

@@ -9,18 +9,3 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
 		</span>
 	);
 }
-
-export function AuthBrand() {
-	return (
-		<h1 className="absolute top-8 w-full text-center sm:left-8 sm:w-auto">
-			<a href="/" className="inline-flex items-center gap-[9px]">
-				<img
-					src="/ink-drop.svg"
-					alt=""
-					className="w-[28px] h-[39px] max-[720px]:w-[23px] max-[720px]:h-[32px]"
-				/>
-				<Wordmark />
-			</a>
-		</h1>
-	);
-}
