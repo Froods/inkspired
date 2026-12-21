@@ -1,11 +1,10 @@
 'use client';
 
 import { motion, useReducedMotion } from 'framer-motion';
-import { Send, Paintbrush } from 'lucide-react';
-import { useEffect, useState, useRef } from 'react';
-import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
+import PromptInput from './components/PromptInput';
 import GeneratedTattooDisplay from './components/GeneratedTattooDisplay';
-import StyleDropdown, { type TattooStyle } from '@/components/StyleDropdown';
+import type { TattooStyle } from '@/components/StyleDropdown';
 import LoginModal from './components/LoginModal';
 import { useBilling } from './components/useBilling';
 import Sidebar from './components/Sidebar';
@@ -14,123 +13,6 @@ import Tagline from './components/Tagline';
 import { useAuth } from './AuthContext';
 import './PromptPage.css';
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
-
-type TattooPair = [string, TattooStyle];
-
-// Props for the PromptInput component
-interface PromptInputProps {
-	onSend?: (data: TattooPair) => void;
-	placeholder?: string;
-}
-
-// PromptInput Component
-function PromptInput({
-	onSend = () => {},
-	placeholder = 'Describe your dream tattoo...',
-}: PromptInputProps) {
-	const [input, setInput] = useState('');
-	const [isStyleDropdownOpen, setIsStyleDropdownOpen] = useState(false);
-	const [selectedStyle, setSelectedStyle] =
-		useState<TattooStyle>('Traditional');
-	const textareaRef = useRef<HTMLTextAreaElement>(null);
-	const MAX_CHARS = 500;
-
-	const handleSubmit = () => {
-		if (input.trim()) {
-			onSend([input, selectedStyle]); // Get input
-			setInput('');
-			// Reset height after sending
-			if (textareaRef.current) {
-				textareaRef.current.style.height = 'auto';
-			}
-		}
-	};
-
-	const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-		if (e.key === 'Enter' && !e.shiftKey) {
-			e.preventDefault();
-			handleSubmit();
-		}
-	};
-
-	// Auto-resize textarea based on content
-	useEffect(() => {
-		if (textareaRef.current) {
-			textareaRef.current.style.height = 'auto';
-			textareaRef.current.style.height = `${Math.min(textareaRef.current.scrollHeight, 200)}px`;
-		}
-	}, [input]);
-
-	const hasContent = input.trim() !== '';
-
-	return (
-		<div className="w-full max-w-4xl mx-auto">
-			<div className="relative bg-black/5 backdrop-blur-xl border border-black/20 rounded-3xl shadow-2xl shadow-black/10 transition-all duration-300">
-				<div className="relative">
-					{/* Text Area */}
-					<textarea
-						maxLength={MAX_CHARS}
-						ref={textareaRef}
-						value={input}
-						onChange={(e) => setInput(e.target.value)}
-						onKeyDown={handleKeyDown}
-						placeholder={placeholder}
-						className="w-full px-6 py-5 bg-transparent border-none outline-none resize-none text-black text-base leading-relaxed placeholder:text-black/40 min-h-[60px] max-h-[200px]"
-						style={{ overflow: 'hidden' }}
-					/>
-
-					{/* Char counter for Text Area */}
-					<div className="absolute bottom-2 right-2 text-xs text-black/40 pointer-events-none">
-						{input.length}/{MAX_CHARS}
-					</div>
-				</div>
-
-				{/* Input Actions Footer */}
-				<div className="flex items-center justify-between px-4 py-3 border-t border-black/10">
-					<div className="flex items-center gap-2 relative">
-						<button
-							type="button"
-							onClick={() => setIsStyleDropdownOpen(true)}
-							className={cn(
-								'flex h-9 items-center justify-center gap-2 px-3 rounded-full transition-all',
-								selectedStyle
-									? 'bg-blue-50 text-blue-600 hover:bg-blue-100'
-									: 'text-black/60 hover:text-black hover:bg-black/10',
-							)}
-							aria-label="Choose Style"
-						>
-							<Paintbrush className="h-4 w-4" />
-							<span className="text-sm font-medium">
-								{selectedStyle || 'Style'}
-							</span>
-						</button>
-
-						<StyleDropdown
-							isOpen={isStyleDropdownOpen}
-							onClose={() => setIsStyleDropdownOpen(false)}
-							selectedStyle={selectedStyle}
-							onSelect={setSelectedStyle}
-						/>
-					</div>
-
-					<button
-						onClick={handleSubmit}
-						disabled={!hasContent}
-						className={cn(
-							'flex h-9 w-9 items-center justify-center rounded-full transition-all',
-							hasContent
-								? 'bg-gradient-to-r from-blue-500 to-blue-500/75 text-white hover:from-blue-600 hover:to-blue-600/75 shadow-lg'
-								: 'bg-black/10 text-black/40 cursor-not-allowed',
-						)}
-						aria-label="Send Prompt"
-					>
-						<Send className="h-4 w-4" />
-					</button>
-				</div>
-			</div>
-		</div>
-	);
-}
 
 // PromptPage Component
 export default function PromptPage() {
@@ -186,7 +68,7 @@ export default function PromptPage() {
 	}, [claims, supabase]);
 	/// Functions
 	// Generate image from prompt
-	async function genInBackend([tatPrompt, style]: TattooPair) {
+	async function genInBackend(tatPrompt: string, style: TattooStyle): Promise<boolean> {
 		setIsLoading(true);
 		setError(null);
 
@@ -198,8 +80,7 @@ export default function PromptPage() {
 
 			if (!user) {
 				setIsLoginModalOpen(true);
-				setIsLoading(false);
-				return;
+				return false;
 			}
 
 			// 2. Query the profiles table to verify subscription/has_access status
@@ -220,8 +101,7 @@ export default function PromptPage() {
 				console.error('Error fetching user profile:', profileError);
 				setError('Failed to verify subscription status. Please try again.');
 				setShowModal(true); // Open the modal to show the error
-				setIsLoading(false);
-				return;
+				return false;
 			}
 
 			// If profile row doesn't exist (unexpected database anomaly)
@@ -230,15 +110,13 @@ export default function PromptPage() {
 					'Account details could not be found. Please contact: noreply@inkspired-ai.com',
 				);
 				setShowModal(true); // Open the modal to show the error
-				setIsLoading(false);
-				return;
+				return false;
 			}
 
 			// If user doesn't have access, show the pricing modal
 			if (profile.has_access !== true && profile.credits <= 0) {
 				openBilling(false);
-				setIsLoading(false);
-				return;
+				return false;
 			}
 
 			// 3. User is authenticated and has access, proceed with image generation
@@ -287,6 +165,7 @@ export default function PromptPage() {
 				if (updatedProfile) {
 					setProfileData(updatedProfile);
 				}
+				return true;
 			} else {
 				throw new Error('No image returned from AI');
 			}
@@ -296,6 +175,7 @@ export default function PromptPage() {
 				err instanceof Error ? err.message : 'Something went wrong';
 			setError(errorMessage);
 			setShowModal(true); // Open the modal to show the error
+			return false;
 		} finally {
 			setIsLoading(false);
 		}
@@ -324,9 +204,7 @@ export default function PromptPage() {
 				<section className="home-studio">
 					<Tagline />
 					<p>Describe your idea and choose a style to create a custom tattoo.</p>
-					<div className="home-prompt">
-						<PromptInput onSend={genInBackend} />
-					</div>
+					<PromptInput onSend={genInBackend} pending={isLoading} />
 				</section>
 			</motion.main>
 

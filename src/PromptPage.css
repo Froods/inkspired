@@ -29,12 +29,6 @@
 	text-wrap: balance;
 }
 
-/* Reserve the Flow composer and example row until the controls migrate in Step 6. */
-.home-prompt {
-	margin-top: 42px;
-	min-height: 254px;
-}
-
 @media (min-width: 721px) {
 	.home-studio h1 {
 		position: relative;
@@ -51,10 +45,5 @@
 
 	.home-studio h1 {
 		font-size: clamp(38px, 12vw, 70px);
-	}
-
-	.home-prompt {
-		margin-top: 28px;
-		min-height: 236px;
 	}
 }
