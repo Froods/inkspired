@@ -7,7 +7,7 @@ import { cn } from '@/lib/utils';
 import GeneratedTattooDisplay from './components/GeneratedTattooDisplay';
 import StyleDropdown, { type TattooStyle } from '@/components/StyleDropdown';
 import LoginModal from './components/LoginModal';
-import PricingModal from './components/PricingModal';
+import { useBilling } from './components/useBilling';
 import Sidebar from './components/Sidebar';
 import CreditsContainer from './components/CreditsContainer';
 import { useAuth } from './AuthContext';
@@ -138,7 +138,7 @@ export default function PromptPage() {
 	const [error, setError] = useState<string | null>(null); // For errors
 	const [showModal, setShowModal] = useState(false); // For showing modal
 	const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
-	const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
+	const { openBilling, billingDialogs } = useBilling();
 	const [profileData, setProfileData] = useState<{
 		has_access: boolean;
 		credits: number;
@@ -234,7 +234,7 @@ export default function PromptPage() {
 
 			// If user doesn't have access, show the pricing modal
 			if (profile.has_access !== true && profile.credits <= 0) {
-				setIsPricingModalOpen(true);
+				openBilling(false);
 				setIsLoading(false);
 				return;
 			}
@@ -314,15 +314,16 @@ export default function PromptPage() {
 	};
 
 	return (
-		<div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-transparent pt-24 pb-[31svh] max-[721px]:pb-[calc(55vw+54px+env(safe-area-inset-bottom))]">
-			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
-
-			{/* Top-Center Credits Container for non-paying users */}
-			{signedIn && profileData && profileData.has_access === false && (
-				<div className="absolute top-6 left-1/2 -translate-x-1/2 z-40">
+		<div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-transparent pl-[var(--rail)] pt-24 pb-[31svh] max-[721px]:pb-[calc(55vw+54px+env(safe-area-inset-bottom))]">
+			<Sidebar
+				onLoginClick={() => setIsLoginModalOpen(true)}
+				hasAccess={profileData?.has_access}
+				onBilling={openBilling}
+			>
+				{signedIn && profileData && profileData.has_access === false && (
 					<CreditsContainer credits={profileData.credits} />
-				</div>
-			)}
+				)}
+			</Sidebar>
 
 			{/* Main Content Container */}
 			<div className="relative z-10 container mx-auto px-4 md:px-6">
@@ -389,10 +390,7 @@ export default function PromptPage() {
 						onClose={() => setIsLoginModalOpen(false)}
 					/>
 
-					<PricingModal
-						isOpen={isPricingModalOpen}
-						onClose={() => setIsPricingModalOpen(false)}
-					/>
+					{billingDialogs}
 
 					{/* Footer Stats / Trust Indicators */}
 					<motion.div

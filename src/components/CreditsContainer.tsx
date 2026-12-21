@@ -20,7 +20,7 @@ export default function CreditsContainer({ credits }: CreditsContainerProps) {
 			</span>
 
 			{/* Progress Bar */}
-			<div className="w-16 md:w-20 h-1.5 bg-black/10 rounded-full overflow-hidden">
+			<div className="max-[720px]:hidden w-16 md:w-20 h-1.5 bg-black/10 rounded-full overflow-hidden">
 				<motion.div
 					className="h-full bg-gradient-to-r from-blue-500 to-blue-600 rounded-full"
 					initial={{ width: 0 }}

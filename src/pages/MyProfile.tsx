@@ -19,8 +19,7 @@ import { useNavigate } from 'react-router';
 import { useAuth } from '@/AuthContext';
 import Sidebar from '@/components/Sidebar';
 import LoginModal from '@/components/LoginModal';
-import SubscriptionRedirectModal from '@/components/SubscriptionRedirectModal';
-import PricingModal from '@/components/PricingModal';
+import { useBilling } from '@/components/useBilling';
 
 export default function MyProfile() {
 	const { claims, supabase } = useAuth();
@@ -58,13 +57,8 @@ export default function MyProfile() {
 	// Login Modal State for logged-out view
 	const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
 
-	// Subscription Modal State
-	const [isSubModalOpen, setIsSubModalOpen] = useState(false);
-	const [subError, setSubError] = useState<string | null>(null);
-
-	// Pricing Modal & Profile State
-	const [isPricingModalOpen, setIsPricingModalOpen] = useState(false);
-	const [hasAccess, setHasAccess] = useState(false);
+	const { openBilling, billingDialogs } = useBilling();
+	const [hasAccess, setHasAccess] = useState<boolean>();
 
 	// Fetch latest user data from Supabase Auth
 	useEffect(() => {
@@ -192,24 +186,6 @@ export default function MyProfile() {
 		}
 	};
 
-	// Handler: Manage Subscription
-	const handleManageSub = async () => {
-		setSubError(null);
-		setIsSubModalOpen(true);
-
-		const { error, data } = await supabase.functions.invoke(
-			'create-portal-session',
-		);
-
-		if (error || !data?.url) {
-			console.log(error);
-			setSubError('Failed to redirect to subscriptions page');
-			return;
-		}
-
-		window.location.href = data.url;
-	};
-
 	// Handler: Delete Account
 	const handleDeleteAccount = async () => {
 		if (deleteConfirmText.toLowerCase() !== 'delete') return;
@@ -237,10 +213,14 @@ export default function MyProfile() {
 	return (
 		<div className="relative min-h-screen w-full flex bg-transparent font-sans overflow-x-hidden select-none">
 			{/* Persistent Navigation Sidebar */}
-			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
+			<Sidebar
+				onLoginClick={() => setIsLoginModalOpen(true)}
+				hasAccess={hasAccess}
+				onBilling={openBilling}
+			/>
 
 			{/* Page Content Container */}
-			<div className="flex-1 min-h-screen pl-24 md:pl-28 pr-6 md:pr-12 py-12 relative z-10 flex flex-col justify-center">
+			<div className="studio-content flex-1 min-w-0 min-h-screen relative z-10 flex flex-col justify-center">
 				<div className="max-w-2xl mx-auto w-full flex-1 flex flex-col justify-center py-6">
 					{/* Header Section */}
 					<div className="flex flex-col mb-8 border-b border-black/5 pb-6">
@@ -518,11 +498,7 @@ export default function MyProfile() {
 									</div>
 									<button
 										type="button"
-										onClick={
-											hasAccess
-												? handleManageSub
-												: () => setIsPricingModalOpen(true)
-										}
+										onClick={() => openBilling(!!hasAccess)}
 										className="px-5 py-3 bg-black hover:bg-black/85 text-white rounded-full text-xs font-semibold transition-all active:scale-[0.98] shrink-0 self-start md:self-auto"
 									>
 										{hasAccess ? 'Manage Subscription' : 'View Plans'}
@@ -672,18 +648,7 @@ export default function MyProfile() {
 				onClose={() => setIsLoginModalOpen(false)}
 			/>
 
-			{/* Subscription redirect modal */}
-			<SubscriptionRedirectModal
-				isOpen={isSubModalOpen}
-				error={subError}
-				onErrorDismiss={() => setIsSubModalOpen(false)}
-			/>
-
-			{/* Pricing Modal */}
-			<PricingModal
-				isOpen={isPricingModalOpen}
-				onClose={() => setIsPricingModalOpen(false)}
-			/>
+			{billingDialogs}
 		</div>
 	);
 }

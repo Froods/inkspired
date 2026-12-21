@@ -17,6 +17,7 @@ import {
 import { Link } from 'react-router';
 import { useAuth } from '@/AuthContext';
 import Sidebar from '@/components/Sidebar';
+import { useBilling } from '@/components/useBilling';
 import LoginModal from '@/components/LoginModal';
 
 interface GeneratedImage {
@@ -38,6 +39,7 @@ export default function Gallery() {
 		null,
 	);
 	const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+	const { openBilling, billingDialogs } = useBilling();
 	const [downloadingId, setDownloadingId] = useState<string | null>(null);
 	const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
 
@@ -212,10 +214,11 @@ export default function Gallery() {
 	return (
 		<div className="relative min-h-screen w-full flex bg-transparent font-sans overflow-x-hidden select-none">
 			{/* Persistent Navigation Sidebar */}
-			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} />
+			<Sidebar onLoginClick={() => setIsLoginModalOpen(true)} onBilling={openBilling} />
+			{billingDialogs}
 
 			{/* Page Content Container */}
-			<div className="flex-1 min-h-screen pl-24 md:pl-28 pr-6 md:pr-12 py-12 relative z-10 flex flex-col">
+			<div className="studio-content flex-1 min-w-0 min-h-screen relative z-10 flex flex-col">
 				<div className="max-w-7xl mx-auto w-full flex-1 flex flex-col">
 					{/* Header section */}
 					<div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 border-b border-black/5 pb-8">
