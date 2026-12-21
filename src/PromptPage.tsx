@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Send, Paintbrush } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { cn } from '@/lib/utils';
@@ -10,7 +10,9 @@ import LoginModal from './components/LoginModal';
 import { useBilling } from './components/useBilling';
 import Sidebar from './components/Sidebar';
 import CreditsContainer from './components/CreditsContainer';
+import Tagline from './components/Tagline';
 import { useAuth } from './AuthContext';
+import './PromptPage.css';
 const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 type TattooPair = [string, TattooStyle];
@@ -299,22 +301,10 @@ export default function PromptPage() {
 		}
 	}
 
-	// Animation variants for the staggered fade-up effect
-	const fadeUpVariants = {
-		hidden: { opacity: 0, y: 30 },
-		visible: (i: number) => ({
-			opacity: 1,
-			y: 0,
-			transition: {
-				duration: 1,
-				delay: 0.5 + i * 0.2,
-				ease: [0.25, 0.4, 0.25, 1] as const,
-			},
-		}),
-	};
+	const reduceMotion = useReducedMotion();
 
 	return (
-		<div className="relative min-h-screen w-full flex items-center justify-center overflow-hidden bg-transparent pl-[var(--rail)] pt-24 pb-[31svh] max-[721px]:pb-[calc(55vw+54px+env(safe-area-inset-bottom))]">
+		<div className="relative overflow-hidden">
 			<Sidebar
 				onLoginClick={() => setIsLoginModalOpen(true)}
 				hasAccess={profileData?.has_access}
@@ -325,87 +315,34 @@ export default function PromptPage() {
 				)}
 			</Sidebar>
 
-			{/* Main Content Container */}
-			<div className="relative z-10 container mx-auto px-4 md:px-6">
-				<div className="max-w-5xl mx-auto text-center">
-					{/* Header Badge */}
-
-					{/* Main Title */}
-					<motion.div
-						custom={1}
-						variants={fadeUpVariants}
-						initial="hidden"
-						animate="visible"
-					>
-						{signedIn ? (
-								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
-								<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
-									New tattoo idea?
-								</span>
-							</h1>
-						) : (
-								<h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-display font-medium mb-6 md:mb-8 tracking-display">
-								<span className="bg-clip-text text-transparent bg-gradient-to-b from-black/60 to-black">
-									Your Next Unique Tattoo
-								</span>
-							</h1>
-						)}
-					</motion.div>
-
-					{/* Description Text */}
-					<motion.div
-						custom={2}
-						variants={fadeUpVariants}
-						initial="hidden"
-						animate="visible"
-					>
-						<p className="text-base sm:text-lg md:text-xl text-black/60 mb-12 leading-relaxed font-light tracking-wide max-w-3xl mx-auto px-4">
-							Transform your ideas into unique tattoo designs. Describe your
-							vision, and our AI tattoo generator dreams up custom artwork
-							tailored to your style.
-						</p>
-					</motion.div>
-
-					{/* Interactive Prompt Input */}
-					<motion.div
-						custom={3}
-						variants={fadeUpVariants}
-						initial="hidden"
-						animate="visible"
-					>
+			<motion.main
+				className="home-stage"
+				initial={reduceMotion ? false : { opacity: 0.35, y: 12 }}
+				animate={{ opacity: 1, y: 0 }}
+				transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+			>
+				<section className="home-studio">
+					<Tagline />
+					<p>Describe your idea and choose a style to create a custom tattoo.</p>
+					<div className="home-prompt">
 						<PromptInput onSend={genInBackend} />
-					</motion.div>
+					</div>
+				</section>
+			</motion.main>
 
-					{/* Popup with generated tattoo */}
-					<GeneratedTattooDisplay
-						imageStatus={generatedImage}
-						errorStatus={error}
-						loadingStatus={isLoading}
-						isOpen={showModal}
-						onClose={() => setShowModal(false)}
-					/>
-
-					<LoginModal
-						isOpen={isLoginModalOpen}
-						onClose={() => setIsLoginModalOpen(false)}
-					/>
-
-					{billingDialogs}
-
-					{/* Footer Stats / Trust Indicators */}
-					<motion.div
-						custom={4}
-						variants={fadeUpVariants}
-						initial="hidden"
-						animate="visible"
-						className="mt-12 flex items-center justify-center gap-8 text-sm text-black/60"
-					>
-						<div className="flex items-center gap-2">
-							<div className="w-2 h-2 rounded-full bg-green-500" />
-							<span>100k+ Designs Created</span>
-						</div>
-					</motion.div>
-				</div>
+			<div className="text-center">
+				<GeneratedTattooDisplay
+					imageStatus={generatedImage}
+					errorStatus={error}
+					loadingStatus={isLoading}
+					isOpen={showModal}
+					onClose={() => setShowModal(false)}
+				/>
+				<LoginModal
+					isOpen={isLoginModalOpen}
+					onClose={() => setIsLoginModalOpen(false)}
+				/>
+				{billingDialogs}
 			</div>
 		</div>
 	);
