@@ -16,7 +16,7 @@ Inkspired is an AI-powered tattoo generation app. Users describe a tattoo and pi
 
 **Stack:** React 19 + TypeScript + Vite 7, Tailwind CSS, framer-motion, react-router v8, Supabase (auth, Postgres, storage, edge functions), Stripe (embedded checkout).
 
-**Routing** — `src/main.tsx` mounts `BrowserRouter` → `AuthProvider` → `Background` + `GalleryProvider` → `GenerationProvider` → routes:
+**Routing** — `src/main.tsx` mounts `BrowserRouter` → `AuthProvider` → `.app-shell` (`Background` + `GalleryProvider` → `GenerationProvider` → routes), followed by `SiteFooter` on every page. Routes:
 
 | Path | Component |
 |---|---|
@@ -27,7 +27,7 @@ Inkspired is an AI-powered tattoo generation app. Users describe a tattoo and pi
 | `/profile` | `src/pages/MyProfile.tsx` |
 | `/forgot-password` | `src/pages/ForgotPassword.tsx` |
 | `/reset-password` | `src/pages/ResetPassword.tsx` |
-| `/privacy`, `/terms` | `src/pages/Legal.tsx` (`PrivacyPolicy`, `TermsOfService`) |
+| `/privacy`, `/terms`, `/contact` | `src/pages/Legal.tsx` (`PrivacyPolicy`, `TermsOfService`, `Contact`) |
 | anything else | `NotFound` in `src/pages/Legal.tsx` |
 
 **Auth** — `src/AuthContext.tsx` creates the single app-wide Supabase client and exposes `{ claims, supabase }` via the `useAuth()` hook. Always get the client from `useAuth()`; do not call `createClient` again elsewhere. The provider also handles two redirects: `SIGNED_IN` while on `/login` → `/`, and `PASSWORD_RECOVERY` → `/reset-password`. Note this file's comments are in Danish.
@@ -37,7 +37,7 @@ Inkspired is an AI-powered tattoo generation app. Users describe a tattoo and pi
 - `src/GalleryContext.tsx` — cached gallery rows and signed URLs for the app session (see Supabase below).
 
 **Components** (`src/components/`)
-- `Background` — one persistent, muted, looping ink video (`public/ink.mp4`, poster `public/still.jpg`) mounted once in `main.tsx`; placement and opacity vary per route; paused when hidden or with reduced motion
+- `Background` — one persistent, muted, looping ink video (`public/ink.mp4`, poster `public/still.jpg`) mounted once in `main.tsx`; placement and opacity vary per route; paused when hidden or with reduced motion; it fills `.app-shell` (the page content, not the footer), so footer height never moves it. On desktop the stroke hangs into the footer's top padding by `--ink-overhang` (set in `Background.css`) and is the divider between page and footer; the background box extends by the same amount and each video `bottom` adds it back, so change the variable together with any change to the video's bottom offset or size. `filter: brightness(1.07)` turns the video's grey paper white so it disappears under `multiply`
 - `Sidebar` — desktop rail (82/214 px) and phone bottom bar from 720 px down, top bar with wordmark, account menu (`<nav aria-label="Account">`)
 - `Wordmark`, `Tagline` (17 rotating homepage headlines), `icons/` (`InkDrop`, `TattooMachine`)
 - `PromptInput` — composer, 500-character limit, Enter to send, example fill and inline generation progress; `StyleDropdown` exports the `TattooStyle` union (`'Traditional' | 'Neo-Traditional' | 'Blackwork'`)
@@ -103,6 +103,8 @@ VITE_STRIPE_PUBLISHABLE_KEY=
 **Supabase CLI** — the `supabase` package is a dev dependency for CLI use (`npx supabase …`), not imported by the app.
 
 ## Privacy policy and terms
+
+`SiteFooter` (`src/components/SiteFooter.tsx`) is the one place that links to them site-wide (under "About", with `/contact`), along with the studio pages and `operator.supportEmail`. Email addresses live in `operator.ts`: `contactEmail` (general, contact page), `supportEmail` (accounts, drops, billing), `email` (privacy requests).
 
 `/privacy` and `/terms` are in `src/pages/Legal.tsx`, with their facts in `src/legal/operator.ts`. Before adding analytics, a new service that receives user data, new kinds of personal data or anything else listed in `docs/privacy-policy-maintenance.md`, update the pages as that file describes.
 

@@ -2,8 +2,9 @@ import { StrictMode } from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { NotFound, PrivacyPolicy, TermsOfService } from '@/pages/Legal';
+import { Contact, NotFound, PrivacyPolicy, TermsOfService } from '@/pages/Legal';
 import { operator } from '@/legal/operator';
+import SiteFooter from '@/components/SiteFooter';
 
 // Recent Chrome versions return a Promise from scroll methods; jsdom returns
 // nothing. Mimic Chrome so an effect that returns scrollTo's result fails here.
@@ -20,11 +21,13 @@ const renderAt = (path: string) =>
 		<StrictMode>
 			<MemoryRouter initialEntries={[path]}>
 				<Routes>
-					<Route path="/" element={<p>Studio</p>} />
+					<Route path="/" element={<p>Home page</p>} />
 					<Route path="/privacy" element={<PrivacyPolicy />} />
 					<Route path="/terms" element={<TermsOfService />} />
+					<Route path="/contact" element={<Contact />} />
 					<Route path="*" element={<NotFound />} />
 				</Routes>
+				<SiteFooter />
 			</MemoryRouter>
 		</StrictMode>,
 	);
@@ -36,7 +39,6 @@ it('shows the privacy policy with contact, rights and providers', () => {
 	for (const heading of ['Who is responsible', 'Your rights', 'Transfers outside the EU', 'How long we keep data'])
 		expect(screen.getByRole('heading', { name: heading })).toBeInTheDocument();
 	expect(screen.getAllByText(/WaveSpeedAI/).length).toBeGreaterThan(0);
-	expect(screen.getByRole('link', { name: 'Terms of service' })).toHaveAttribute('href', '/terms');
 });
 
 it('highlights every missing operator detail instead of hiding it', () => {
@@ -55,6 +57,17 @@ it('shows the terms with subscription and deletion rules', () => {
 	expect(screen.getByText(new RegExp(`at least ${operator.minimumAge}`))).toBeInTheDocument();
 });
 
+it('shows the contact page with the contact address, reachable from the footer', async () => {
+	renderAt('/');
+	fireEvent.click(screen.getByRole('link', { name: 'Contact' }));
+	expect(await screen.findByRole('heading', { level: 1, name: 'Get in touch.' })).toBeInTheDocument();
+	expect(screen.getByRole('link', { name: operator.contactEmail })).toHaveAttribute(
+		'href',
+		`mailto:${operator.contactEmail}`,
+	);
+	expect(screen.queryByText(/Last updated/)).not.toBeInTheDocument();
+});
+
 it('shows a not-found page for unknown routes', () => {
 	renderAt('/does-not-exist');
 	expect(screen.getByRole('heading', { name: 'Page not found.' })).toBeInTheDocument();
@@ -68,5 +81,5 @@ it('can move between the legal pages and leave them without crashing', async () 
 		await screen.findByRole('heading', { level: 1, name: 'Terms of service.' }),
 	).toBeInTheDocument();
 	fireEvent.click(screen.getByRole('link', { name: 'Back to studio' }));
-	expect(await screen.findByText('Studio')).toBeInTheDocument();
+	expect(await screen.findByText('Home page')).toBeInTheDocument();
 });

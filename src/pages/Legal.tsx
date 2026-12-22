@@ -21,9 +21,12 @@ const Mail = () => <a href={`mailto:${operator.email}`}>{operator.email}</a>;
 
 function LegalLayout({
 	title,
+	showUpdated = true,
 	children,
 }: {
 	title: ReactNode;
+	/** Legal documents show their last-updated date; the contact page doesn't. */
+	showUpdated?: boolean;
 	children: ReactNode;
 }) {
 	const reduceMotion = useReducedMotion();
@@ -50,12 +53,10 @@ function LegalLayout({
 			>
 				<article className="legal-document">
 					<h1>{title}</h1>
-					<p className="legal-updated">Last updated {operator.lastUpdated}</p>
+					{showUpdated && (
+						<p className="legal-updated">Last updated {operator.lastUpdated}</p>
+					)}
 					{children}
-					<nav className="legal-links" aria-label="Legal">
-						<Link to="/privacy">Privacy policy</Link>
-						<Link to="/terms">Terms of service</Link>
-					</nav>
 				</article>
 			</motion.main>
 		</div>
@@ -376,6 +377,39 @@ export function TermsOfService() {
 				These terms are governed by Danish law. If you’re a consumer, you keep
 				the protection of the mandatory rules of the country where you live. If
 				you have a complaint, contact us at <Mail />.
+			</p>
+		</LegalLayout>
+	);
+}
+
+export function Contact() {
+	return (
+		<LegalLayout
+			showUpdated={false}
+			title={
+				<>
+					Get in <em>touch.</em>
+				</>
+			}
+		>
+			<p className="legal-lead">
+				Questions, feedback or ideas for Inkspired? Send us an email and we'll
+				get back to you.
+			</p>
+			<a className="contact-email" href={`mailto:${operator.contactEmail}`}>
+				{operator.contactEmail}
+			</a>
+
+			<h2>Specific questions</h2>
+			<h3>Your account, drops or billing</h3>
+			<p>
+				Write to{' '}
+				<a href={`mailto:${operator.supportEmail}`}>{operator.supportEmail}</a>.
+			</p>
+			<h3>Your personal data</h3>
+			<p>
+				For access, correction or deletion requests, write to <Mail />. The{' '}
+				<Link to="/privacy">privacy policy</Link> explains your rights.
 			</p>
 		</LegalLayout>
 	);

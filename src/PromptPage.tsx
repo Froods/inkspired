@@ -1,6 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
 import PromptInput from './components/PromptInput';
 import GeneratedTattooDisplay from './components/GeneratedTattooDisplay';
 import { useGeneration } from './GenerationContext';
@@ -100,10 +99,6 @@ export default function PromptPage() {
 						Describe your idea and choose a style to create a custom tattoo.
 					</p>
 					<PromptInput onSend={submit} />
-					<nav className="home-legal" aria-label="Legal">
-						<Link to="/privacy">Privacy</Link>
-						<Link to="/terms">Terms</Link>
-					</nav>
 				</section>
 			</motion.main>
 

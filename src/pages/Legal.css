@@ -41,17 +41,13 @@
 	color: #6b4b00;
 	font-weight: 600;
 }
-.legal-links {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 8px 24px;
-	margin-top: 56px;
-	padding-top: 20px;
-	border-top: 1px solid var(--line);
-	font-size: 14px;
+.legal-document a.contact-email {
+	display: inline-block;
+	margin-top: 24px;
+	font: 500 clamp(26px, 3vw, 34px)/1.2 var(--font-display);
+	letter-spacing: -.01em;
+	overflow-wrap: anywhere;
 }
-.legal-links a { display: inline-flex; align-items: center; min-height: 24px; }
-
 @media (max-width: 720px) {
 	.legal-stage { padding: 96px 5vw 44vw; }
 	.legal-document h2 { margin-top: 36px; font-size: 26px; }

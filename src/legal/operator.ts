@@ -12,6 +12,10 @@ export const operator = {
 	/** Only with a CVR number (company or registered sole proprietorship). */
 	cvr: null as string | null,
 	email: 'privacy@inkspired-ai.com',
+	/** Help with accounts, drops and billing; shown in the site footer. */
+	supportEmail: 'support@inkspired-ai.com',
+	/** General enquiries; shown on the contact page. */
+	contactEmail: 'contact@inkspired-ai.com',
 	lastUpdated: '22 December 2026',
 	/** Minimum age to use Inkspired. */
 	minimumAge: 18,
