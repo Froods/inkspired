@@ -1,65 +1,120 @@
-import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { Check } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { Check, ChevronDown, Feather } from 'lucide-react';
 
-export type TattooStyle = 'Traditional' | 'Neo-Traditional' | 'Blackwork';
+const styles = ['Traditional', 'Neo-Traditional', 'Blackwork'] as const;
+export type TattooStyle = (typeof styles)[number];
 
 interface StyleDropdownProps {
-	isOpen: boolean;
-	onClose: () => void;
-	selectedStyle: TattooStyle | null;
-	onSelect: (style: TattooStyle) => void;
+	value: TattooStyle;
+	onChange: (style: TattooStyle) => void;
+	disabled: boolean;
 }
 
-const styles: TattooStyle[] = ['Traditional', 'Neo-Traditional', 'Blackwork'];
-
 export default function StyleDropdown({
-	isOpen,
-	onClose,
-	selectedStyle,
-	onSelect,
+	value,
+	onChange,
+	disabled,
 }: StyleDropdownProps) {
+	const id = useId();
+	const root = useRef<HTMLDivElement>(null);
+	const trigger = useRef<HTMLButtonElement>(null);
+	const [active, setActive] = useState<number | null>(null);
+	const [above, setAbove] = useState(false);
+	const open = active !== null;
+
+	function show(index = styles.indexOf(value)) {
+		const rect = trigger.current!.getBoundingClientRect();
+		const below =
+			window.innerHeight - rect.bottom - (window.innerWidth <= 720 ? 80 : 0);
+		setAbove(below < 164 && rect.top > below);
+		setActive(index);
+	}
+
+	function select(index: number) {
+		onChange(styles[index]);
+		setActive(null);
+		trigger.current?.focus();
+	}
+
+	useEffect(() => {
+		if (!open) return;
+		function outside(event: PointerEvent) {
+			if (!root.current?.contains(event.target as Node)) setActive(null);
+		}
+		document.addEventListener('pointerdown', outside);
+		return () => document.removeEventListener('pointerdown', outside);
+	}, [open]);
+
+	function keyDown(event: KeyboardEvent<HTMLButtonElement>) {
+		if (event.altKey || event.metaKey || event.ctrlKey) return;
+		const { key } = event;
+		if (key === 'Escape' || key === 'Tab') {
+			setActive(null);
+			return;
+		}
+		if (key === 'Enter' || key === ' ') {
+			event.preventDefault();
+			if (active === null) show();
+			else select(active);
+			return;
+		}
+		const current = active ?? styles.indexOf(value);
+		let next = styles.findIndex(
+			(style) => style[0].toLowerCase() === key.toLowerCase(),
+		);
+		if (key === 'Home') next = 0;
+		if (key === 'End') next = styles.length - 1;
+		if (key === 'ArrowDown') next = (current + 1) % styles.length;
+		if (key === 'ArrowUp') next = (current + styles.length - 1) % styles.length;
+		if (next >= 0) {
+			event.preventDefault();
+			show(next);
+		}
+	}
+
 	return (
-		<AnimatePresence>
-			{isOpen && (
-				<>
-					{/* Invisible backdrop to catch outside clicks */}
-					<div className="fixed inset-0 z-40" onClick={onClose} />
-					
-					{/* Dropdown Menu */}
-					<motion.div
-						initial={{ opacity: 0, y: 10, scale: 0.95 }}
-						animate={{ opacity: 1, y: 0, scale: 1 }}
-						exit={{ opacity: 0, y: 10, scale: 0.95 }}
-						transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-						className="absolute bottom-full left-0 mb-2 w-48 bg-white/90 backdrop-blur-xl border border-black/10 shadow-2xl rounded-2xl p-2 z-50 origin-bottom-left"
-					>
-						<div className="flex flex-col gap-1">
-							<div className="px-2 pb-1 pt-1 text-[10px] font-bold text-black/40 uppercase tracking-widest">
-								Select Style
-							</div>
-							{styles.map((style) => (
-								<button
-									key={style}
-									onClick={() => {
-										onSelect(style);
-										onClose();
-									}}
-									className={cn(
-										'flex items-center justify-between w-full px-3 py-2 text-sm rounded-xl transition-all',
-										selectedStyle === style
-											? 'bg-blue-50 text-blue-600 font-medium'
-											: 'text-black/70 hover:bg-black/5 hover:text-black font-medium'
-									)}
-								>
-									{style}
-									{selectedStyle === style && <Check className="w-4 h-4 text-blue-600" />}
-								</button>
-							))}
-						</div>
-					</motion.div>
-				</>
+		<div className="style-picker" ref={root}>
+			<button
+				type="button"
+				ref={trigger}
+				disabled={disabled}
+				role="combobox"
+				aria-label="Tattoo style"
+				aria-expanded={open}
+				aria-controls={open ? id : undefined}
+				aria-activedescendant={open ? `${id}-${active}` : undefined}
+				onKeyDown={keyDown}
+				onBlur={() => setActive(null)}
+				onClick={() => (open ? setActive(null) : show())}
+			>
+				<Feather size={17} />
+				{value}
+				<ChevronDown size={15} />
+			</button>
+			{open && (
+				<ul
+					id={id}
+					role="listbox"
+					aria-label="Tattoo style"
+					data-above={above}
+					onMouseDown={(event) => event.preventDefault()}
+				>
+					{styles.map((style, index) => (
+						<li
+							key={style}
+							role="option"
+							id={`${id}-${index}`}
+							aria-selected={value === style}
+							data-active={active === index}
+							onPointerMove={() => setActive(index)}
+							onClick={() => select(index)}
+						>
+							{style}
+							{value === style && <Check size={16} />}
+						</li>
+					))}
+				</ul>
 			)}
-		</AnimatePresence>
+		</div>
 	);
 }

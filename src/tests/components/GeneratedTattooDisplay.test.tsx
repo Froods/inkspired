@@ -37,121 +37,55 @@ describe('GeneratedTattooDisplay', () => {
 		vi.clearAllMocks();
 	});
 
-	it('renders nothing when isOpen is false', () => {
-		const { container } = render(
-			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={false}
-				errorStatus={null}
-				isOpen={false}
-				onClose={vi.fn()}
-			/>,
-		);
-		expect(container).toBeEmptyDOMElement();
-	});
+	const design = {
+		image: 'data:image/png;base64,example',
+		style: 'Neo-Traditional',
+	} as const;
 
-	it('renders and opens dialog when isOpen is true', () => {
-		render(
-			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={false}
-				errorStatus={null}
-				isOpen={true}
-				onClose={vi.fn()}
-			/>,
-		);
-
-		// Since we mocked showModal to set the open attribute, it should be visible
-		const dialog = screen.getByRole('dialog');
-		expect(dialog).toBeInTheDocument();
-		expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
-
-		const closeButton = screen.getByRole('button', { name: /close/i });
-		expect(closeButton).toBeInTheDocument();
-	});
-
-	it('calls onClose when close button is clicked', () => {
-		const onCloseMock = vi.fn();
-		render(
-			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={false}
-				errorStatus={null}
-				isOpen={true}
-				onClose={onCloseMock}
-			/>,
-		);
-
-		const closeButton = screen.getByRole('button', { name: /close/i });
-		fireEvent.click(closeButton);
-
-		expect(onCloseMock).toHaveBeenCalledTimes(1);
-	});
-
-	it('calls onClose when Escape key is pressed (cancel event)', () => {
-		const onCloseMock = vi.fn();
-		render(
-			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={false}
-				errorStatus={null}
-				isOpen={true}
-				onClose={onCloseMock}
-			/>,
-		);
-
-		const dialog = screen.getByRole('dialog');
-		// Fire 'cancel' event manually to simulate Escape key behavior on <dialog>
-		fireEvent(dialog, new Event('cancel', { bubbles: true, cancelable: true }));
-
-		expect(onCloseMock).toHaveBeenCalledTimes(1);
-	});
-
-	it('displays loading state', () => {
-		render(
-			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={true}
-				errorStatus={null}
-				isOpen={true}
-				onClose={vi.fn()}
-			/>,
-		);
+	it('opens a named dialog and closes with the button', () => {
+		const onClose = vi.fn();
+		render(<GeneratedTattooDisplay design={design} onClose={onClose} />);
 		expect(
-			screen.getByText(/Inkspired AI is dreaming up your design/i),
+			screen.getByRole('dialog', { name: 'Your design' }),
 		).toBeInTheDocument();
+		fireEvent.click(screen.getByRole('button', { name: 'Close' }));
+		expect(onClose).toHaveBeenCalledTimes(1);
 	});
 
-	it('displays error state', () => {
-		const errorMessage = 'Something went wrong';
+	it('calls onClose when Escape cancels the dialog', () => {
+		const onClose = vi.fn();
+		render(<GeneratedTattooDisplay design={design} onClose={onClose} />);
+		fireEvent(
+			screen.getByRole('dialog'),
+			new Event('cancel', { bubbles: true, cancelable: true }),
+		);
+		expect(onClose).toHaveBeenCalledTimes(1);
+	});
+
+	it('offers an explicit retry without exposing a previous result on error', () => {
+		const onRetry = vi.fn();
 		render(
 			<GeneratedTattooDisplay
-				imageStatus={null}
-				loadingStatus={false}
-				errorStatus={errorMessage}
-				isOpen={true}
+				error="Something went wrong"
+				onRetry={onRetry}
 				onClose={vi.fn()}
 			/>,
 		);
-		expect(screen.getByText(errorMessage)).toBeInTheDocument();
+		expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong');
+		expect(screen.queryByRole('img')).not.toBeInTheDocument();
+		expect(onRetry).not.toHaveBeenCalled();
+		fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+		expect(onRetry).toHaveBeenCalledTimes(1);
 	});
 
-	it('displays generated image', () => {
-		const imageUrl = 'http://example.com/tattoo.png';
-		render(
-			<GeneratedTattooDisplay
-				imageStatus={imageUrl}
-				loadingStatus={false}
-				errorStatus={null}
-				isOpen={true}
-				onClose={vi.fn()}
-			/>,
-		);
-
-		const img = screen.getByRole('img', { name: /Generated Tattoo/i });
-		expect(img).toHaveAttribute('src', imageUrl);
-
-		const downloadLink = screen.getByRole('link', { name: /Download Design/i });
-		expect(downloadLink).toHaveAttribute('href', imageUrl);
+	it('shows the requested design and downloads its original PNG', () => {
+		render(<GeneratedTattooDisplay design={design} onClose={vi.fn()} />);
+		expect(screen.getByText(design.style)).toBeInTheDocument();
+		expect(
+			screen.getByRole('img', { name: /Generated tattoo/i }),
+		).toHaveAttribute('src', design.image);
+		const downloadLink = screen.getByRole('link', { name: /Download design/i });
+		expect(downloadLink).toHaveAttribute('href', design.image);
+		expect(downloadLink).toHaveAttribute('download', 'inkspired-tattoo.png');
 	});
 });

@@ -5,6 +5,7 @@ import {
 	EmbeddedCheckout,
 } from '@stripe/react-stripe-js';
 import { useCallback, useState } from 'react';
+import { CircleAlert } from 'lucide-react';
 import { useAuth } from './AuthContext';
 
 const stripePromise = loadStripe(
@@ -34,8 +35,13 @@ export function PlanCheckoutModal({ plan }: { plan: Plan }) {
 	}, [plan, supabase]);
 
 	return (
-		<div className="modal-content" onClick={(e) => e.stopPropagation()}>
-			{error && <p>{error}</p>}
+		<div className="billing-checkout" onClick={(e) => e.stopPropagation()}>
+			{error && (
+				<p className="billing-error" role="alert">
+					<CircleAlert />
+					{error}
+				</p>
+			)}
 			<EmbeddedCheckoutProvider
 				stripe={stripePromise}
 				options={{ fetchClientSecret }}

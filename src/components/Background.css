@@ -1,0 +1,87 @@
+#root {
+	--rail: 82px;
+	/*
+	 * How far the ink reaches below the page content into the site footer:
+	 * the video's bottom offset minus its blank bottom 12% (the ink ends at
+	 * about 88% of the frame's height).
+	 */
+	--ink-overhang: max(0px, calc(12svh - 0.12 * min(49svh, 56.34vw)));
+}
+#root:has(.ink-background:is([data-page='auth'], [data-page='profile'])) {
+	--ink-overhang: max(0px, calc(9svh - 0.12 * min(34svh, 50vw)));
+}
+
+/* Page content and its ink background; the site footer follows it. */
+.app-shell {
+	position: relative;
+	isolation: isolate;
+}
+
+.ink-background {
+	position: absolute;
+	/*
+	 * The box reaches past the page by the overhang, so the part of the stroke
+	 * in the footer's top padding still blends with the page colour. It ends
+	 * where the ink ends; the video's blank tail is clipped.
+	 */
+	inset: 0 0 calc(-1 * var(--ink-overhang)) var(--rail);
+	z-index: -1;
+	clip-path: inset(0);
+	pointer-events: none;
+	background: var(--bg);
+}
+
+.ink-background video {
+	position: absolute;
+	width: 100%;
+	height: min(49svh, 56.34vw);
+	/* 12svh below the page content; the box already extends by the overhang. */
+	bottom: calc(var(--ink-overhang) - 12svh);
+	object-fit: fill;
+	/*
+	 * The video's paper is light grey (~245). Brightening it to white makes it
+	 * vanish under multiply, so the page colour shows the same above and below
+	 * the stroke; the ink stays black.
+	 */
+	filter: brightness(1.07);
+	mix-blend-mode: multiply;
+	mask-image: linear-gradient(transparent, black 15%);
+}
+
+.ink-background[data-page='gallery'] video {
+	opacity: 0.42;
+}
+
+.ink-background[data-page='auth'] {
+	left: 0;
+}
+
+.ink-background:is([data-page='auth'], [data-page='profile']) video {
+	opacity: 0.62;
+	height: min(34svh, 50vw);
+	bottom: calc(var(--ink-overhang) - 9svh);
+}
+
+@media (max-width: 720px) {
+	#root,
+	#root:has(.ink-background:is([data-page='auth'], [data-page='profile'])) {
+		--rail: 0px;
+		/* On phones the stroke ends above the page bottom (clear of the nav bar). */
+		--ink-overhang: 0px;
+	}
+
+	.ink-background video {
+		height: 56.34vw;
+		bottom: calc(55px + env(safe-area-inset-bottom));
+	}
+
+	.ink-background[data-page='auth'] video {
+		height: 46vw;
+		bottom: -5vw;
+	}
+
+	.ink-background[data-page='profile'] video {
+		height: 46vw;
+		bottom: calc(60px + env(safe-area-inset-bottom));
+	}
+}
