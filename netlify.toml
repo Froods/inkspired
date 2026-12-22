@@ -4,3 +4,11 @@
 
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "VITE_SUPABASE_PUBLISHABLE_KEY,VITE_SUPABASE_URL,VITE_BACKEND_URL"
+
+# Single-page app: serve index.html for every route (/profile, /privacy, …) so
+# reloading or opening a deep link works. Real files (assets, fonts, video) are
+# still served directly, because Netlify only applies this when no file matches.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
