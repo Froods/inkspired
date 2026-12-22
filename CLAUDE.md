@@ -27,6 +27,8 @@ Inkspired is an AI-powered tattoo generation app. Users describe a tattoo and pi
 | `/profile` | `src/pages/MyProfile.tsx` |
 | `/forgot-password` | `src/pages/ForgotPassword.tsx` |
 | `/reset-password` | `src/pages/ResetPassword.tsx` |
+| `/privacy`, `/terms` | `src/pages/Legal.tsx` (`PrivacyPolicy`, `TermsOfService`) |
+| anything else | `NotFound` in `src/pages/Legal.tsx` |
 
 **Auth** — `src/AuthContext.tsx` creates the single app-wide Supabase client and exposes `{ claims, supabase }` via the `useAuth()` hook. Always get the client from `useAuth()`; do not call `createClient` again elsewhere. The provider also handles two redirects: `SIGNED_IN` while on `/login` → `/`, and `PASSWORD_RECOVERY` → `/reset-password`. Note this file's comments are in Danish.
 
@@ -92,7 +94,7 @@ VITE_BACKEND_URL=
 VITE_STRIPE_PUBLISHABLE_KEY=
 ```
 
-**Deployment** — Netlify (`netlify.toml`): builds with `npm run build`, publishes `dist`. `SECRETS_SCAN_OMIT_KEYS` lists the publishable vars so the secret scanner does not fail the build on them; add a var there only if it is genuinely safe to ship to the browser.
+**Deployment** — Netlify (`netlify.toml`): builds with `npm run build`, publishes `dist`, and rewrites every route to `index.html` (single-page-app fallback). `SECRETS_SCAN_OMIT_KEYS` lists the publishable vars so the secret scanner does not fail the build on them; add a var there only if it is genuinely safe to ship to the browser.
 
 **TypeScript** — `@/*` maps to `src/*` (`tsconfig.app.json`, resolved at runtime by `vite-tsconfig-paths`). `strict`, `noUnusedLocals` and `noUnusedParameters` are all on.
 
@@ -100,8 +102,11 @@ VITE_STRIPE_PUBLISHABLE_KEY=
 
 **Supabase CLI** — the `supabase` package is a dev dependency for CLI use (`npx supabase …`), not imported by the app.
 
+## Privacy policy and terms
+
+`/privacy` and `/terms` are in `src/pages/Legal.tsx`, with their facts in `src/legal/operator.ts`. Before adding analytics, a new service that receives user data, new kinds of personal data or anything else listed in `docs/privacy-policy-maintenance.md`, update the pages as that file describes.
+
 ## Housekeeping Notes
 
 - `README.md` is still the stock Vite template and does not describe this project.
-- `netlify.toml` has no single-page-app fallback yet, so reloading any route other than `/` on the deployed site returns Netlify's 404.
 - The production bundle is one ~640 kB chunk (Vite warns above 500 kB); route-level code splitting would remove the warning.

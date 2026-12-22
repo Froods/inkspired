@@ -101,6 +101,10 @@ export default function SignUp() {
 					<ArrowRight />
 				</button>
 			</form>
+			<p className="auth-terms">
+				By signing up, you agree to the <Link to="/terms">Terms</Link> and{' '}
+				<Link to="/privacy">Privacy policy</Link>.
+			</p>
 			<div className="auth-switch">
 				Already have an account? <Link to="/login">Log in</Link>
 			</div>

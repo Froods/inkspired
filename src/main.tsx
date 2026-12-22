@@ -10,6 +10,7 @@ import Gallery from './pages/Gallery.tsx';
 import MyProfile from './pages/MyProfile.tsx';
 import ForgotPassword from './pages/ForgotPassword.tsx';
 import ResetPassword from './pages/ResetPassword.tsx';
+import { NotFound, PrivacyPolicy, TermsOfService } from './pages/Legal.tsx';
 import { AuthProvider } from './AuthContext.tsx';
 import { GenerationProvider } from './GenerationContext';
 import { GalleryProvider } from './GalleryContext';
@@ -29,6 +30,9 @@ createRoot(document.getElementById('root')!).render(
 							<Route path="/profile" element={<MyProfile />}></Route>
 							<Route path="/forgot-password" element={<ForgotPassword />}></Route>
 							<Route path="/reset-password" element={<ResetPassword />}></Route>
+							<Route path="/privacy" element={<PrivacyPolicy />}></Route>
+							<Route path="/terms" element={<TermsOfService />}></Route>
+							<Route path="*" element={<NotFound />}></Route>
 						</Routes>
 					</GenerationProvider>
 				</GalleryProvider>

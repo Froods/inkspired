@@ -47,3 +47,22 @@
 		font-size: clamp(38px, 12vw, 70px);
 	}
 }
+
+/* Privacy and terms links: Google's brand verification requires a privacy link on the home page. */
+.home-legal {
+	display: flex;
+	justify-content: center;
+	gap: 18px;
+	margin-top: 22px;
+	font-size: 13px;
+}
+.home-legal a {
+	display: inline-flex;
+	align-items: center;
+	min-height: 24px;
+	color: var(--muted);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	transition: color .2s;
+}
+.home-legal a:hover { color: var(--ink); }

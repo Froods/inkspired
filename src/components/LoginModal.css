@@ -93,3 +93,7 @@ body:has(.login-dialog[open]) { overflow: hidden; }
 	.login-email:active { transform: scale(.98); }
 }
 @keyframes login-appear { from { opacity: 0; transform: translateY(8px); } }
+
+.login-body .login-terms { margin-top: 14px; font-size: 12.5px; line-height: 1.5; }
+.login-terms a { color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
+.login-terms a:hover { color: var(--ink); }
