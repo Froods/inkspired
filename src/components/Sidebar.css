@@ -90,7 +90,7 @@
 	border: 1px solid var(--line);
 	border-radius: var(--radius-control);
 }
-.studio-balance button {
+.studio-balance :is(button, span) {
 	display: flex;
 	align-items: center;
 	gap: 7px;
