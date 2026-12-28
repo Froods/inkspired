@@ -165,7 +165,7 @@ export default function Gallery() {
 				.replace(/[^a-z0-9]/gi, '_')
 				.toLowerCase()
 				.slice(0, 30);
-			link.download = `inkspired-${cleanName || 'tattoo'}.jpg`;
+			link.download = `inkstroke-${cleanName || 'tattoo'}.jpg`;
 
 			document.body.appendChild(link);
 			link.click();

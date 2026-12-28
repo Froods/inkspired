@@ -5,7 +5,7 @@ export function Wordmark({ compact = false }: { compact?: boolean }) {
 				compact ? 'text-[27px]' : 'text-[32px] max-[720px]:text-[27px]'
 			}`}
 		>
-			Inkspired
+			Inkstroke
 		</span>
 	);
 }

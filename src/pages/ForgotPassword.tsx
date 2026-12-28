@@ -3,6 +3,7 @@ import { useAuth } from '@/AuthContext';
 import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
 import { Link } from 'react-router';
 import { ArrowRight, Mail } from 'lucide-react';
+import { authErrorMessage } from '@/lib/authError';
 
 export default function ForgotPassword() {
 	const { supabase } = useAuth();
@@ -24,7 +25,7 @@ export default function ForgotPassword() {
 		setLoading(false);
 
 		if (error) {
-			setError(error.message);
+			setError(authErrorMessage(error));
 		} else {
 			setSuccess(true);
 		}

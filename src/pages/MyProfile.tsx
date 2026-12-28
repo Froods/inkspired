@@ -17,11 +17,12 @@ import { useBilling } from '@/components/useBilling';
 import { AuthField } from '@/components/AuthLayout';
 import './MyProfile.css';
 import { openModal } from '@/lib/modal';
+import { authErrorMessage } from '@/lib/authError';
 
 type Message = { type: 'success' | 'error'; text: string } | null;
 
 const errorText = (err: unknown, fallback: string) =>
-	err instanceof Error && err.message ? err.message : fallback;
+	err instanceof Error ? authErrorMessage(err, fallback) : fallback;
 
 export default function MyProfile() {
 	const { claims, supabase } = useAuth();

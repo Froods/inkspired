@@ -1,6 +1,6 @@
-# Inkspired
+# Inkstroke
 
-**AI-powered tattoo generation.** Describe the tattoo you have in mind, pick a style (Traditional, Neo-Traditional or Blackwork), and Inkspired generates original artwork for it. Every design is saved to your personal gallery so you can come back to it later.
+**AI-powered tattoo generation.** Describe the tattoo you have in mind, pick a style (Traditional, Neo-Traditional or Blackwork), and Inkstroke generates original artwork for it. Every design is saved to your personal gallery so you can come back to it later.
 
 Access requires an account with either an active subscription or remaining credits. Billing is handled through Stripe.
 
@@ -29,7 +29,7 @@ Access requires an account with either an active subscription or remaining credi
 
 - Node.js and npm
 - A Supabase project with the `profiles` and `generated_images` tables and a `tattoo-images` storage bucket
-- A running instance of the Inkspired generation backend
+- A running instance of the Inkstroke generation backend
 - A Stripe account (publishable key)
 
 ### Setup

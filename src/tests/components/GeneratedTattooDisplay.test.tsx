@@ -86,6 +86,6 @@ describe('GeneratedTattooDisplay', () => {
 		).toHaveAttribute('src', design.image);
 		const downloadLink = screen.getByRole('link', { name: /Download design/i });
 		expect(downloadLink).toHaveAttribute('href', design.image);
-		expect(downloadLink).toHaveAttribute('download', 'inkspired-tattoo.png');
+		expect(downloadLink).toHaveAttribute('download', 'inkstroke-tattoo.png');
 	});
 });

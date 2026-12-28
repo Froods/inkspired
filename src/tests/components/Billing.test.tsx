@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { beforeAll, beforeEach, expect, it, vi } from 'vitest';
 import { useBilling } from '@/components/useBilling';
 
@@ -56,7 +56,7 @@ it('lists the three plans and opens checkout for the chosen one', async () => {
 	expect(screen.getByText('$29.99')).toBeInTheDocument();
 
 	fireEvent.click(screen.getByRole('button', { name: 'Choose annual' }));
-	expect(screen.getByText('Inkspired Premium · Annual')).toBeInTheDocument();
+	expect(screen.getByText('Inkstroke Premium · Annual')).toBeInTheDocument();
 	expect(screen.getByText('Stripe checkout')).toBeInTheDocument();
 
 	invoke.mockResolvedValueOnce({ data: { clientSecret: 'cs_test' }, error: null });
@@ -80,7 +80,7 @@ it('returns to plans, ignores backdrop clicks during checkout and resets on clos
 	fireEvent.click(screen.getByRole('button', { name: 'Plans' }));
 	fireEvent.click(screen.getByRole('button', { name: 'Choose monthly' }));
 	fireEvent.click(screen.getByRole('dialog'));
-	expect(screen.getByText('Inkspired Premium · Monthly')).toBeInTheDocument();
+	expect(screen.getByText('Inkstroke Premium · Monthly')).toBeInTheDocument();
 
 	fireEvent.click(screen.getByRole('button', { name: 'All plans' }));
 	expect(screen.getByRole('button', { name: 'Choose monthly' })).toBeInTheDocument();
@@ -92,6 +92,27 @@ it('returns to plans, ignores backdrop clicks during checkout and resets on clos
 	expect(screen.getByRole('button', { name: 'Choose monthly' })).toBeInTheDocument();
 
 	fireEvent.click(screen.getByRole('dialog'));
+	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+function pageShow(persisted: boolean) {
+	const event = new Event('pageshow');
+	Object.defineProperty(event, 'persisted', { value: persisted });
+	act(() => {
+		window.dispatchEvent(event);
+	});
+}
+
+it('closes the portal redirect when the page is restored with the Back button', () => {
+	invoke.mockReturnValueOnce(new Promise(() => {}));
+	render(<Harness />);
+	fireEvent.click(screen.getByRole('button', { name: 'Portal' }));
+	expect(screen.getByRole('status')).toHaveTextContent('Redirecting…');
+
+	// A normal page load keeps it; a restore from the back-forward cache closes it.
+	pageShow(false);
+	expect(screen.getByRole('dialog')).toBeInTheDocument();
+	pageShow(true);
 	expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
 });
 
