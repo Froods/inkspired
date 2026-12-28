@@ -92,6 +92,18 @@ it('validates signup locally and reports existing accounts', async () => {
 	expect(await screen.findByText('Check your inbox')).toBeInTheDocument();
 });
 
+it('shows a readable message instead of "{}" when Supabase fails on its side', async () => {
+	renderAt('/signup');
+	type('Email', 'a@b.dk');
+	type('Password', 'abcdef');
+	type('Confirm password', 'abcdef');
+	auth.signUp.mockResolvedValueOnce({ data: { user: null }, error: { message: '{}', status: 500 } });
+	fireEvent.click(screen.getByRole('button', { name: 'Sign up' }));
+	const alert = await screen.findByRole('alert');
+	expect(alert).toHaveTextContent('Something went wrong on our side. Please try again in a moment.');
+	expect(alert).not.toHaveTextContent('{}');
+});
+
 it('sends the recovery email back to /reset-password', async () => {
 	auth.resetPasswordForEmail.mockResolvedValueOnce({ error: null });
 	renderAt('/forgot-password');

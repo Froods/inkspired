@@ -8,7 +8,6 @@ const lines = [
 	['An idea worth', 'wearing.'],
 	['Leave your', 'mark.'],
 	['What’s on your', 'mind?'],
-	['Feeling', 'inkspired?'],
 	['Another', 'tattoo?'],
 	['Give thought a', 'form.'],
 	['Something worth', 'keeping.'],
@@ -19,7 +18,7 @@ const lines = [
 ];
 
 function pickLine() {
-	const key = 'inkspired.flow.tagline';
+	const key = 'inkstroke.flow.tagline';
 	try {
 		const navigation = performance.getEntriesByType('navigation')[0] as
 			| PerformanceNavigationTiming

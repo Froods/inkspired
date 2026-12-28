@@ -12,7 +12,7 @@ export default function SiteFooter() {
 		<footer className="site-footer">
 			<div className="site-footer-inner">
 				<div className="site-footer-brand">
-					<Link to="/" className="site-footer-logo" aria-label="Inkspired home">
+					<Link to="/" className="site-footer-logo" aria-label="Inkstroke home">
 						<img src="/ink-drop.svg" alt="" />
 						<Wordmark compact />
 					</Link>
@@ -31,7 +31,7 @@ export default function SiteFooter() {
 					<Link to="/terms">Terms of service</Link>
 				</nav>
 			</div>
-			<p className="site-footer-copy">© {new Date().getFullYear()} Inkspired</p>
+			<p className="site-footer-copy">© {new Date().getFullYear()} Inkstroke</p>
 		</footer>
 	);
 }

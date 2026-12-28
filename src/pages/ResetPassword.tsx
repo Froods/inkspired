@@ -3,6 +3,7 @@ import { useAuth } from '@/AuthContext';
 import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
 import { useNavigate, Link } from 'react-router';
 import { ArrowRight, Check } from 'lucide-react';
+import { authErrorMessage } from '@/lib/authError';
 
 export default function ResetPassword() {
 	const { supabase } = useAuth();
@@ -50,7 +51,7 @@ export default function ResetPassword() {
 		setLoading(false);
 
 		if (error) {
-			setError(error.message);
+			setError(authErrorMessage(error));
 		} else {
 			setSuccess(true);
 		}

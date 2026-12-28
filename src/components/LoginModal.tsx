@@ -122,7 +122,7 @@ export default function LoginModal({
 					</Link>
 				</div>
 				<div className="login-switch">
-					New to Inkspired? <Link to="/signup">Sign up</Link>
+					New to Inkstroke? <Link to="/signup">Sign up</Link>
 				</div>
 				<p className="login-terms">
 					By continuing, you agree to our <Link to="/terms">Terms</Link> and{' '}

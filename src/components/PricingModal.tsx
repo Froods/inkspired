@@ -108,7 +108,7 @@ export default function PricingModal({ isOpen, onClose }: PricingModalProps) {
 							All plans
 						</button>
 						<h2 id="billing-title">Checkout</h2>
-						<p>Inkspired Premium · {selected.name}</p>
+						<p>Inkstroke Premium · {selected.name}</p>
 						<PlanCheckoutModal plan={selected.id} />
 					</>
 				) : (
@@ -116,7 +116,7 @@ export default function PricingModal({ isOpen, onClose }: PricingModalProps) {
 						<h2 id="billing-title">
 							Unlimited <em>designs.</em>
 						</h2>
-						<p>Choose how often you’d like to pay for Inkspired Premium.</p>
+						<p>Choose how often you’d like to pay for Inkstroke Premium.</p>
 						<div className="billing-tiers">
 							{plans.map((p) => (
 								<section

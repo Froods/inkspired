@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Inkspired is an AI-powered tattoo generation app. Users describe a tattoo and pick a style; the app generates artwork, notifies the user when it is ready, and the backend stores it in the user's gallery. Access is gated behind a Supabase-backed account with either an active subscription or remaining credits (shown to users as “drops”; the schema still says `credits`).
+Inkstroke is an AI-powered tattoo generation app. Users describe a tattoo and pick a style; the app generates artwork, notifies the user when it is ready, and the backend stores it in the user's gallery. Access is gated behind a Supabase-backed account with either an active subscription or remaining credits (shown to users as “drops”; the schema still says `credits`).
 
 **This repository contains the frontend only.** The image-generation backend was moved to a separate repo (commit `8ac719e`). This repo calls it over HTTP at `VITE_BACKEND_URL`.
 

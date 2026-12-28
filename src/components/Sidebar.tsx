@@ -120,7 +120,7 @@ export default function Sidebar({
 					className="rail-brand"
 					onClick={toggle}
 					aria-expanded={expanded}
-					aria-label="Toggle Inkspired menu"
+					aria-label="Toggle Inkstroke menu"
 				>
 					<img src="/ink-drop.svg" alt="" />
 					{expanded && <Wordmark compact />}
