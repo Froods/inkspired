@@ -3,6 +3,7 @@ import { useAuth } from '@/AuthContext';
 import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
 import { Link } from 'react-router';
 import { ArrowRight, Mail } from 'lucide-react';
+import { authErrorMessage } from '@/lib/authError';
 
 export default function SignUp() {
 	const { supabase } = useAuth();
@@ -36,7 +37,7 @@ export default function SignUp() {
 		if (error?.message === 'Unable to validate email address: invalid format') {
 			setError('Invalid email address.');
 		} else if (error) {
-			setError(error.message);
+			setError(authErrorMessage(error));
 		} else if (data.user?.identities?.length === 0) {
 			// ^ This checks for if an account already exists with the given email
 			setError('An account with this email already exists.');

@@ -3,6 +3,7 @@ import { useAuth } from '@/AuthContext';
 import { AuthError, AuthField, AuthLayout } from '@/components/AuthLayout';
 import { Link, useNavigate } from 'react-router';
 import { ArrowRight } from 'lucide-react';
+import { authErrorMessage } from '@/lib/authError';
 
 export default function Login() {
 	const { supabase } = useAuth();
@@ -27,7 +28,7 @@ export default function Login() {
 		if (error?.message === 'Invalid login credentials') {
 			setError('Incorrect email or password.');
 		} else if (error) {
-			setError(error.message);
+			setError(authErrorMessage(error));
 		} else {
 			navigate('/');
 		}
