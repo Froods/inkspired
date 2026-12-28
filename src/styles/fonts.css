@@ -42,7 +42,7 @@
 
 /* Only the wordmark's lowercase k uses Manufacturing Consent. */
 @font-face {
-	font-family: 'Inkspired K';
+	font-family: 'Inkstroke K';
 	src: url('/fonts/manufacturing-consent.woff2') format('woff2');
 	unicode-range: U+006B;
 	size-adjust: 101%;

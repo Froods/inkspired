@@ -71,7 +71,7 @@ export default function GeneratedTattooDisplay(
 								<a
 									className="generation-primary"
 									href={props.design.image}
-									download="inkspired-tattoo.png"
+									download="inkstroke-tattoo.png"
 								>
 									<Download />
 									Download design

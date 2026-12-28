@@ -69,7 +69,7 @@ function useGenerationState() {
 				);
 			if (!profile)
 				throw new Error(
-					'Account details could not be found. Please contact: noreply@inkspired-ai.com',
+					'Account details could not be found. Please contact: support@inkstroke-ai.com',
 				);
 			if (profile.has_access !== true && profile.credits <= 0) return 'plans';
 

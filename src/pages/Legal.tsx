@@ -74,14 +74,14 @@ export function PrivacyPolicy() {
 			}
 		>
 			<p className="legal-lead">
-				This policy explains what personal data Inkspired collects when you use
-				inkspired-ai.com, why, who helps us process it, how long we keep it and
+				This policy explains what personal data Inkstroke collects when you use
+				inkstroke-ai.com, why, who helps us process it, how long we keep it and
 				what your rights are.
 			</p>
 
 			<h2>Who is responsible</h2>
 			<p>
-				Inkspired is run by <Fill value={operator.name} label="full name" />,{' '}
+				Inkstroke is run by <Fill value={operator.name} label="full name" />,{' '}
 				<Fill value={operator.address} label="address" />
 				{operator.cvr && <>, CVR {operator.cvr}</>}, Denmark. We are the data
 				controller for the personal data described here. Contact us about
@@ -123,11 +123,11 @@ export function PrivacyPolicy() {
 			</p>
 			<h3>Technical data</h3>
 			<p>
-				When you use Inkspired, our hosting providers process technical data
+				When you use Inkstroke, our hosting providers process technical data
 				such as your IP address, browser type and the time of requests, in
 				server logs. Our generation service also uses your IP address to limit
 				how many requests can be made in a short time. We use this to keep
-				Inkspired secure, prevent abuse and fix errors. Legal basis: our
+				Inkstroke secure, prevent abuse and fix errors. Legal basis: our
 				legitimate interest in a secure, working service (art. 6(1)(f)).
 			</p>
 
@@ -240,7 +240,7 @@ export function PrivacyPolicy() {
 
 			<h2>Children</h2>
 			<p>
-				Inkspired is not intended for anyone under {operator.minimumAge}. If you
+				Inkstroke is not intended for anyone under {operator.minimumAge}. If you
 				believe a child has given us personal data, contact us and we’ll delete
 				it.
 			</p>
@@ -265,20 +265,20 @@ export function TermsOfService() {
 			}
 		>
 			<p className="legal-lead">
-				These terms apply when you use Inkspired at inkspired-ai.com. By
+				These terms apply when you use Inkstroke at inkstroke-ai.com. By
 				creating an account or using the service, you agree to them.
 			</p>
 
 			<h2>Who we are</h2>
 			<p>
-				Inkspired is run by <Fill value={operator.name} label="full name" />,{' '}
+				Inkstroke is run by <Fill value={operator.name} label="full name" />,{' '}
 				<Fill value={operator.address} label="address" />
 				{operator.cvr && <>, CVR {operator.cvr}</>}, Denmark. Contact: <Mail />.
 			</p>
 
 			<h2>The service</h2>
 			<p>
-				Inkspired generates tattoo design ideas with AI from the descriptions
+				Inkstroke generates tattoo design ideas with AI from the descriptions
 				you write. Results vary and may contain mistakes. A design is a starting
 				point, not a finished stencil: always have a qualified tattoo artist
 				review and adapt it before it’s tattooed.
@@ -286,7 +286,7 @@ export function TermsOfService() {
 
 			<h2>Your account</h2>
 			<p>
-				You must be at least {operator.minimumAge} to use Inkspired. Give
+				You must be at least {operator.minimumAge} to use Inkstroke. Give
 				accurate information, keep your password safe, and don’t share your
 				account. You’re responsible for what happens under your account.
 			</p>
@@ -316,7 +316,7 @@ export function TermsOfService() {
 			</ul>
 
 			<h2>Acceptable use</h2>
-			<p>Don’t use Inkspired to:</p>
+			<p>Don’t use Inkstroke to:</p>
 			<ul>
 				<li>
 					create content that is illegal, sexual content involving minors, or
@@ -346,21 +346,21 @@ export function TermsOfService() {
 
 			<h2>Availability and changes</h2>
 			<p>
-				We work to keep Inkspired available but can’t guarantee it will always
+				We work to keep Inkstroke available but can’t guarantee it will always
 				work without interruption. We may change or discontinue features. If we
 				make changes that affect a paid subscription, we’ll tell you in advance.
 			</p>
 
 			<h2>Liability</h2>
 			<p>
-				Inkspired is provided as it is. To the extent the law allows, we are not
+				Inkstroke is provided as it is. To the extent the law allows, we are not
 				liable for indirect losses or for how you use the designs. Nothing in
 				these terms limits rights you have as a consumer under mandatory law.
 			</p>
 
 			<h2>Ending your use</h2>
 			<p>
-				You can stop using Inkspired and delete your account at any time in your
+				You can stop using Inkstroke and delete your account at any time in your
 				profile. We may suspend or close accounts that seriously or repeatedly
 				break these terms.
 			</p>
@@ -368,7 +368,7 @@ export function TermsOfService() {
 			<h2>Changes to these terms</h2>
 			<p>
 				We may update these terms. We’ll tell you about significant changes
-				before they take effect; if you keep using Inkspired afterwards, the new
+				before they take effect; if you keep using Inkstroke afterwards, the new
 				terms apply.
 			</p>
 
@@ -393,7 +393,7 @@ export function Contact() {
 			}
 		>
 			<p className="legal-lead">
-				Questions, feedback or ideas for Inkspired? Send us an email and we'll
+				Questions, feedback or ideas for Inkstroke? Send us an email and we'll
 				get back to you.
 			</p>
 			<a className="contact-email" href={`mailto:${operator.contactEmail}`}>

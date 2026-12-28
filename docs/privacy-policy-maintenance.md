@@ -25,7 +25,7 @@ change takes effect (the policy promises this).
   month, `delete_at` default and the daily `cleanup-old-images` job), how long
   accounts or logs are kept, or what account deletion removes.
 - **Sign-in changes**: adding or removing a sign-in provider (Apple, GitHub, …).
-- **Who runs Inkspired**: a new owner, a company (ApS) or a CVR number, a new
+- **Who runs Inkstroke**: a new owner, a company (ApS) or a CVR number, a new
   address or contact email.
 - **Payments and plans**: new plans, free-trial rules, refund or cancellation
   rules, or prices (terms).
@@ -47,5 +47,5 @@ list above.
 | Resend | Email delivery | Recipient email, email content |
 | Netlify | Website hosting | Request logs (IP address) |
 | Railway | Generation backend hosting | Request logs (IP address), prompts in transit |
-| Zoho | privacy@inkspired-ai.com inbox | Emails users send |
+| Zoho | privacy@inkstroke-ai.com inbox | Emails users send |
 | Google, Facebook | Optional sign-in | Sign-in data, under their own policies |

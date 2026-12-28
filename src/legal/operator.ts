@@ -11,19 +11,19 @@ export const operator = {
 	address: 'Vesterport 8E, Aarhus' as string | null,
 	/** Only with a CVR number (company or registered sole proprietorship). */
 	cvr: null as string | null,
-	email: 'privacy@inkspired-ai.com',
+	email: 'privacy@inkstroke-ai.com',
 	/** Help with accounts, drops and billing; shown in the site footer. */
-	supportEmail: 'support@inkspired-ai.com',
+	supportEmail: 'support@inkstroke-ai.com',
 	/** General enquiries; shown on the contact page. */
-	contactEmail: 'contact@inkspired-ai.com',
-	lastUpdated: '22 December 2026',
-	/** Minimum age to use Inkspired. */
+	contactEmail: 'contact@inkstroke-ai.com',
+	lastUpdated: '28 December 2026',
+	/** Minimum age to use Inkstroke. */
 	minimumAge: 18,
 	/** Where each provider stores data. Check each dashboard. */
 	regions: {
 		supabase: 'the USA (North California)' as string | null, // Supabase → Project Settings → General → Region (us-west-1)
 		railway: 'the USA (California)' as string | null, // Railway → service → Settings → Region (US West)
-		resend: 'the USA (North Virginia)' as string | null, // Resend → Domains → region of inkspired-ai.com (us-east-1)
+		resend: 'the USA (North Virginia)' as string | null, // Resend → Domains → region of inkstroke-ai.com (us-east-1)
 		zoho: 'the EU' as string | null, // Zoho Mail: zoho.eu = EU, zoho.com = US
 	},
 };

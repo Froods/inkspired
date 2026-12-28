@@ -56,7 +56,7 @@ it('lists the three plans and opens checkout for the chosen one', async () => {
 	expect(screen.getByText('$29.99')).toBeInTheDocument();
 
 	fireEvent.click(screen.getByRole('button', { name: 'Choose annual' }));
-	expect(screen.getByText('Inkspired Premium · Annual')).toBeInTheDocument();
+	expect(screen.getByText('Inkstroke Premium · Annual')).toBeInTheDocument();
 	expect(screen.getByText('Stripe checkout')).toBeInTheDocument();
 
 	invoke.mockResolvedValueOnce({ data: { clientSecret: 'cs_test' }, error: null });
@@ -80,7 +80,7 @@ it('returns to plans, ignores backdrop clicks during checkout and resets on clos
 	fireEvent.click(screen.getByRole('button', { name: 'Plans' }));
 	fireEvent.click(screen.getByRole('button', { name: 'Choose monthly' }));
 	fireEvent.click(screen.getByRole('dialog'));
-	expect(screen.getByText('Inkspired Premium · Monthly')).toBeInTheDocument();
+	expect(screen.getByText('Inkstroke Premium · Monthly')).toBeInTheDocument();
 
 	fireEvent.click(screen.getByRole('button', { name: 'All plans' }));
 	expect(screen.getByRole('button', { name: 'Choose monthly' })).toBeInTheDocument();

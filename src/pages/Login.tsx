@@ -73,7 +73,7 @@ export default function Login() {
 				</button>
 			</form>
 			<div className="auth-switch">
-				New to Inkspired? <Link to="/signup">Create an account</Link>
+				New to Inkstroke? <Link to="/signup">Create an account</Link>
 			</div>
 		</AuthLayout>
 	);

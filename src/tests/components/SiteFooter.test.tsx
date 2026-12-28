@@ -23,5 +23,5 @@ it('links to the studio, the about pages and support', () => {
 		'href',
 		`mailto:${operator.supportEmail}`,
 	);
-	expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} Inkspired`);
+	expect(footer).toHaveTextContent(`© ${new Date().getFullYear()} Inkstroke`);
 });
