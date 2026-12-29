@@ -423,3 +423,21 @@ entrypoint = "./functions/cleanup-old-images/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/cleanup-old-images/*.html" ]
+
+# Called by signed-in users; the functions also check the user themselves.
+[functions.create-checkout-session]
+verify_jwt = true
+
+[functions.create-portal-session]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+# Called by Stripe; the function verifies the Stripe signature.
+[functions.stripe-webhook]
+verify_jwt = false
+
+# Called by the on-user-deleted trigger; only deletes files of users that no longer exist.
+[functions.cleanup-user-storage]
+verify_jwt = false

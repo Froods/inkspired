@@ -1,12 +1,14 @@
-import { serve } from "https://deno.land/std@0.192.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
+import { createClient } from "npm:@supabase/supabase-js@2";
 
-serve(async (req) => {
+// New-format API keys: a JSON object keyed by key name.
+const secretKey: string = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS")!)["default"];
+
+Deno.serve(async () => {
   try {
-    // We use the service role key to bypass RLS and delete storage objects
+    // We use the secret key to bypass RLS and delete storage objects
     const supabaseClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
-      Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "",
+      secretKey,
       {
         auth: { persistSession: false },
       }
